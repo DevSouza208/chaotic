@@ -1,16 +1,18 @@
+import {roomRequest,roomCode} from './online.js?v=19';
 import {createTeamBattle} from './teams.js';
 import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor} from './equipment.js';
 import {loadCatalog} from './catalog.js';
 const {creatures,attacks}=loadCatalog();
 const $=id=>document.getElementById(id);
-import {fields,fighter,createBattle,blockers,damageFor,play,initDecks,enemyOpening} from './engine.js';
+import {fields,fighter,createBattle,blockers,damageFor,play,initDecks,enemyOpening,playHuman} from './engine.js?v=19';
+let net=null,onlineConfig=false;
 let state,chosenFields=[],pool=[],rolling=false;
 function allowed(a,f,id){return !blockers(a,f,state.enemy,state,id).length}
-function turn(id){if(rolling)return;if(play(state,id,attacks)){render();if(state.over)resolveDuel()}}
+function turn(id){if(net){onlineAct('attack',{attack:id});return}if(rolling)return;if(play(state,id,attacks)){render();if(state.over)resolveDuel()}}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){initDecks(state,attacks);$('teamStatus').textContent=state.teamMode?'Equipe: '+state.allies.filter(f=>f.hp>0).length+'/'+state.allies.length+' • Adversário: '+state.enemies.filter(f=>f.hp>0).length+'/'+state.enemies.length:'';$('result').hidden=!state.over;$('resultTitle').textContent=state.over?(state.player.hp?'Vitória!':'Derrota!'):'';$('location').textContent=fields[state.field]+' • Turno '+state.turn;$('fighters').innerHTML=[state.player,state.enemy].map((f,i)=>'<article class="'+(i?'enemy':'')+'"><div class="portrait">'+esc(f.icon)+'</div><small>'+esc(f.tribe)+'</small><h2>'+esc(f.name)+'</h2><div class="bar"><i style="width:'+100*f.hp/f.max+'%"></i></div><p>Energia '+f.hp+'/'+f.max+' · Mugic '+f.charges+'</p><small>Coragem '+f.courage+' · Poder '+f.power+' · Sabedoria '+f.wisdom+' · Velocidade '+f.speed+'</small><p>'+ (f.fear?'⚠ Medo ('+f.fear+')':'Sem medo')+'</p></article>').join('');document.querySelector('#battleScreen .arena').dataset.field=state.field;
 $('actions').replaceChildren();$('mugicBar').replaceChildren();$('combatControls').replaceChildren();
-function button(parent,id,title,enabled,cls){const b=document.createElement('button');b.disabled=!enabled||state.over;b.textContent=title;b.className=cls||'';b.onclick=()=>turn(id);parent.append(b);return b}
+function button(parent,id,title,enabled,cls){const b=document.createElement('button');b.disabled=!enabled||state.over||(net&&state.combatSide!==mySide());b.textContent=title;b.className=cls||'';b.onclick=()=>turn(id);parent.append(b);return b}
 const deck=state.decks.player;
 $('drawCount').textContent='▤ Baralho: '+deck.draw.length;
 $('discardCount').textContent='▧ Descarte: '+deck.discard.length;
@@ -29,20 +31,20 @@ function formation(){const n=roster.length,rows=n===6?[3,2,1]:n===3?[2,1]:[1];$(
 function resetFormation(){chosenFields=Array(5).fill(null);roster=Array.from({length:Number($('mode').value)},()=>({creature:null,gear:'none',mugic:null}));selected=null;category='creature';formation();library();prepView('formation')}
 $('wheelUp').onclick=()=>$('wheel').scrollBy({top:-160,behavior:'smooth'});$('wheelDown').onclick=()=>$('wheel').scrollBy({top:160,behavior:'smooth'});$('mode').onchange=resetFormation;resetFormation();
 function start(field){const team=roster.map(x=>({...x,mugic:x.mugic||'heal'}));const opponents=team.map((_,j)=>({creature:creatures[(j+1)%creatures.length],gear:'none',mugic:'heal'}));state=team.length>1?createTeamBattle(team,opponents,field):createBattle(fighter(team[0].creature,team[0].gear,team[0].mugic),fighter(opponents[0].creature,'none','heal'),field);state.handSize=Number(handSize.value);render()}
-function screen(name){for(const id of ['home','config','select','battle','roulette','board','initiative'])$(id+'Screen').hidden=id!==name;window.scrollTo(0,0)}
-function begin(){if(rolling||chosenFields.some(v=>!v))return;pool=[...chosenFields.map(id=>({id,side:0})),...Object.keys(arenaCatalog).sort(()=>Math.random()-.5).slice(0,5).map(id=>({id,side:1}))];setupBoard()}
-$('play').onclick=()=>{renderModes();screen('config')};$('backHome').onclick=()=>{renderModes();screen('config')};$('start').onclick=begin;$('rematch').onclick=begin;$('change').onclick=()=>screen('select');$('finish').onclick=()=>screen('home');$('leave').onclick=()=>{if(state.over||confirm('Abandonar esta partida?'))screen('select')};screen('home');
+function screen(name){for(const id of ['home','online','config','select','battle','roulette','board','initiative'])$(id+'Screen').hidden=id!==name;window.scrollTo(0,0)}
+function begin(){if(net){readyOnline();return}if(rolling||chosenFields.some(v=>!v))return;pool=[...chosenFields.map(id=>({id,side:0})),...Object.keys(arenaCatalog).sort(()=>Math.random()-.5).slice(0,5).map(id=>({id,side:1}))];setupBoard()}
+$('play').onclick=()=>{onlineConfig=false;$('opponentType').textContent='Computador';renderModes();screen('config')};$('backHome').onclick=()=>{renderModes();screen('config')};$('start').onclick=begin;$('rematch').onclick=begin;$('change').onclick=()=>screen('select');$('finish').onclick=()=>net?leaveOnline():screen('home');$('leave').onclick=()=>{if(net){leaveOnline();return}if(state.over||confirm('Abandonar esta partida?'))screen('select')};screen('home');
 
 function spin(done){if(rolling)return;rolling=true;screen('roulette');const pick=()=>pool[Math.floor(Math.random()*pool.length)],winner=pick(),items=Array.from({length:34},pick);items[29]=winner;const track=$('rouletteTrack');$('rouletteResult').textContent='';track.replaceChildren(...items.map(x=>{const el=document.createElement('div');el.className='roulette-card'+(x.side?' enemy-field':'');const icon=document.createElement('span');icon.textContent='▤';const name=document.createElement('strong');name.textContent=arenaCatalog[x.id].name;el.append(icon,name);return el}));track.style.transition='none';track.style.transform='translateX(-66px)';const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;requestAnimationFrame(()=>requestAnimationFrame(()=>{track.style.transition=reduced?'none':'transform 3s cubic-bezier(.12,.72,.12,1)';track.style.transform='translateX('+(-29*140-66)+'px)';setTimeout(()=>{$('rouletteResult').textContent=arenaCatalog[winner.id].name;setTimeout(()=>{rolling=false;done(winner.id)},reduced?100:850)},reduced?0:3100)}))}
 
 let cells=[],activeCell=-1,priority=0,duel=null,boardEpoch=0,phase='attack',attackSide=0,moveFirst=0,remaining=2;
-function setupBoard(){boardEpoch++;const n=roster.length,shape=n===6?[3,2,1]:n===3?[2,1]:[1],depth=shape.length;const team=roster.map(x=>fighter(x.creature,x.gear,x.mugic||'heal')),enemy=roster.map((_,j)=>fighter(creatures[(j+1)%creatures.length],'none','heal'));cells=[];for(let side=0;side<2;side++){let k=0;shape.forEach((count,d)=>{for(let j=0;j<count;j++)cells.push({x:2*j-count+1,y:side?depth-1-d:depth+d,unit:(side?enemy:team)[k++],side})})}state=createBattle(team[0],enemy[0],chosenFields[0]);state.allies=team;state.enemies=enemy;state.teamMode=n>1;state.handSize=Number(handSize.value);initDecks(state,attacks);priority=0;activeCell=-1;duel=null;phase='attack';remaining=2;openingInitiative()}
+function setupBoard(){boardEpoch++;const n=roster.length,shape=n===6?[3,2,1]:n===3?[2,1]:[1],depth=shape.length;const team=roster.map(x=>fighter(x.creature,x.gear,x.mugic||'heal')),enemy=net?net.enemyTeam.map(x=>fighter(x.creature,x.gear,x.mugic||'heal')):roster.map((_,j)=>fighter(creatures[(j+1)%creatures.length],'none','heal'));cells=[];for(let side=0;side<2;side++){let k=0;shape.forEach((count,d)=>{for(let j=0;j<count;j++)cells.push({x:2*j-count+1,y:side?depth-1-d:depth+d,unit:(side?enemy:team)[k++],side})})}state=createBattle(team[0],enemy[0],chosenFields[0]);state.allies=team;state.enemies=enemy;state.teamMode=n>1;state.handSize=Number(handSize.value);initDecks(state,attacks);priority=0;activeCell=-1;duel=null;phase='attack';remaining=2;if(net){net.stage='initiative';net.rps=[null,null];net.rpsWinner=null;showOnlineInitiative()}else openingInitiative()}
 function adjacent(a,b){return a!==b&&((a.y===b.y&&Math.abs(a.x-b.x)===2)||(Math.abs(a.y-b.y)===1&&Math.abs(a.x-b.x)<=1))}
 function moves(side){const out=[];cells.forEach((a,i)=>{if(!a.unit||a.side!==side)return;cells.forEach((b,j)=>{if(adjacent(a,b)&&(phase==='attack'?b.unit&&b.side!==side:!b.unit))out.push([i,j])})});return out}
-function showBoard(){screen('board');$('boardStatus').textContent=(priority?'Adversário':'Você')+' • '+(phase==='attack'?'Selecionar ataque':'Movimentação '+(phase==='move1'?'1':'2')+' • '+remaining+'/2 movimentos');$('boardPass').disabled=priority!==0||(phase==='attack'&&moves(0).length>0);$('boardPass').textContent=phase==='attack'?'Sem alvo — passar ataque':'Concluir movimentação';const root=$('strategyBoard');root.replaceChildren();const ys=[...new Set(cells.map(c=>c.y))].sort((a,b)=>a-b);ys.forEach((y,index)=>{if(index===ys.length/2){const line=document.createElement('div');line.className='strategy-mid';root.append(line)}const row=document.createElement('div');row.className='strategy-row';cells.map((c,i)=>({c,i})).filter(x=>x.c.y===y).sort((a,b)=>a.c.x-b.c.x).forEach(({c,i})=>{const b=document.createElement('button');const reachable=activeCell>=0&&adjacent(cells[activeCell],c)&&(phase==='attack'?c.unit&&c.side!==0:!c.unit);b.className='strategy-cell '+(c.unit?(c.side?'foe':'ally'):'empty')+(activeCell===i?' chosen':'')+(reachable?' reachable':'');b.innerHTML=c.unit?'<span>'+esc(c.unit.icon)+'</span>'+esc(c.unit.name)+'<small>'+c.unit.hp+'/'+c.unit.max+'</small>':'＋';b.disabled=priority!==0;b.onclick=()=>{if(c.unit&&c.side===0){activeCell=i;showBoard()}else if(reachable)moveUnit(activeCell,i)};row.append(b)});root.append(row)});if(priority===1){const epoch=boardEpoch;setTimeout(()=>{if(epoch!==boardEpoch||$('boardScreen').hidden||priority!==1)return;const options=moves(1);const attack=options.find(([i,j])=>cells[j].unit);const move=attack||options.sort((a,b)=>cells[b[1]].y-cells[a[1]].y)[0];if(move)moveUnit(...move);else advancePhase()},650)}}
-function moveUnit(i,j){const a=cells[i],b=cells[j];if(!a.unit||a.side!==priority||!adjacent(a,b)||(phase==='attack'?(!b.unit||b.side===a.side):!!b.unit))return;activeCell=-1;if(!b.unit){b.unit=a.unit;b.side=a.side;a.unit=null;remaining--;if(remaining<=0)advancePhase();else showBoard();return}duel={from:i,to:j,attacker:a.side};state.player=a.side===0?a.unit:b.unit;state.enemy=a.side===1?a.unit:b.unit;state.over=false;state.turn=1;state.log=['Novo confronto.'];spin(field=>{state.field=field;if(duel.attacker===1)enemyOpening(state,attacks);render();screen('battle');if(state.over)resolveDuel()})}
-function resolveDuel(){if(!duel)return;const winner=state.player.hp>0?0:1;const {from,to,attacker}=duel;const a=cells[from],b=cells[to];if(winner===attacker){b.unit=a.unit;b.side=a.side;a.unit=null}else a.unit=null;duel=null;priority=winner;moveFirst=winner;attackSide=1-attackSide;phase='move1';remaining=2;const finished=!cells.some(c=>c.unit&&c.side===0)||!cells.some(c=>c.unit&&c.side===1);if(finished){$('resultTitle').textContent=winner===0?'Equipe vencedora!':'Equipe derrotada!';return}$('result').hidden=true;showBoard()}
-$('boardPass').onclick=()=>{if(priority===0){activeCell=-1;advancePhase()}};$('boardLeave').onclick=()=>{if(confirm('Abandonar esta partida?')){boardEpoch++;screen('select')}};
+function showBoard(){if(net&&net.host)net.stage='board';const own=mySide();screen('board');$('boardStatus').textContent=(priority!==own?'Adversário':'Você')+' • '+(phase==='attack'?'Selecionar ataque':'Movimentação '+(phase==='move1'?'1':'2')+' • '+remaining+'/2 movimentos');$('boardPass').disabled=priority!==own||(phase==='attack'&&moves(own).length>0);$('boardPass').textContent=phase==='attack'?'Sem alvo — passar ataque':'Concluir movimentação';const root=$('strategyBoard');root.replaceChildren();const ys=[...new Set(cells.map(c=>c.y))].sort((a,b)=>own===1?b-a:a-b);ys.forEach((y,index)=>{if(index===ys.length/2){const line=document.createElement('div');line.className='strategy-mid';root.append(line)}const row=document.createElement('div');row.className='strategy-row';cells.map((c,i)=>({c,i})).filter(x=>x.c.y===y).sort((a,b)=>a.c.x-b.c.x).forEach(({c,i})=>{const b=document.createElement('button');const reachable=activeCell>=0&&adjacent(cells[activeCell],c)&&(phase==='attack'?c.unit&&c.side!==own:!c.unit);b.className='strategy-cell '+(c.unit?(c.side!==own?'foe':'ally'):'empty')+(activeCell===i?' chosen':'')+(reachable?' reachable':'');b.innerHTML=c.unit?'<span>'+esc(c.unit.icon)+'</span>'+esc(c.unit.name)+'<small>'+c.unit.hp+'/'+c.unit.max+'</small>':'＋';b.disabled=priority!==own;b.onclick=()=>{if(c.unit&&c.side===own){activeCell=i;showBoard()}else if(reachable){if(net)onlineAct('move',{from:activeCell,to:i});else moveUnit(activeCell,i)}};row.append(b)});root.append(row)});if(!net&&priority===1){const epoch=boardEpoch;setTimeout(()=>{if(epoch!==boardEpoch||$('boardScreen').hidden||priority!==1)return;const options=moves(1);const attack=options.find(([i,j])=>cells[j].unit);const move=attack||options.sort((a,b)=>cells[b[1]].y-cells[a[1]].y)[0];if(move)moveUnit(...move);else advancePhase()},650)}}
+function moveUnit(i,j){const a=cells[i],b=cells[j];if(!a.unit||a.side!==priority||!adjacent(a,b)||(phase==='attack'?(!b.unit||b.side===a.side):!!b.unit))return;activeCell=-1;if(!b.unit){b.unit=a.unit;b.side=a.side;a.unit=null;remaining--;if(remaining<=0)advancePhase();else showBoard();return}duel={from:i,to:j,attacker:a.side};state.player=a.side===0?a.unit:b.unit;state.enemy=a.side===1?a.unit:b.unit;state.over=false;state.turn=1;state.log=['Novo confronto.'];if(net){state.field=pool[Math.floor(Math.random()*pool.length)].id;state.combatSide=duel.attacker;state.defending=null;net.stage='battle';renderOnlineBattle();return}spin(field=>{state.field=field;if(duel.attacker===1)enemyOpening(state,attacks);render();screen('battle');if(state.over)resolveDuel()})}
+function resolveDuel(){if(!duel)return;const winner=state.player.hp>0?0:1;const {from,to,attacker}=duel;const a=cells[from],b=cells[to];if(winner===attacker){b.unit=a.unit;b.side=a.side;a.unit=null}else a.unit=null;duel=null;priority=winner;moveFirst=winner;attackSide=1-attackSide;phase='move1';remaining=2;const finished=!cells.some(c=>c.unit&&c.side===0)||!cells.some(c=>c.unit&&c.side===1);if(finished){if(net){net.stage='result';net.winner=winner;renderOnlineBattle();return}$('resultTitle').textContent=winner===0?'Equipe vencedora!':'Equipe derrotada!';return}$('result').hidden=true;showBoard()}
+$('boardPass').onclick=()=>{if(net){onlineAct('pass');return}if(priority===0){activeCell=-1;advancePhase()}};$('boardLeave').onclick=()=>{if(net){leaveOnline();return}if(confirm('Abandonar esta partida?')){boardEpoch++;screen('select')}};
 
 function openingInitiative(){screen('initiative');const choices=$('initiativeChoices'),controls=$('initiativeControls'),status=$('initiativeStatus');choices.replaceChildren();controls.replaceChildren();status.textContent='Escolha pedra, papel ou tesoura.';const names=['Pedra','Papel','Tesoura'],icons=['✊','✋','✌️'];const control=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;controls.append(b)};const finish=side=>{attackSide=side;phase='attack';priority=side;activeCell=-1;showBoard()};names.forEach((name,i)=>{const b=document.createElement('button');b.innerHTML='<span>'+icons[i]+'</span>'+name;b.onclick=()=>{const bot=Math.floor(Math.random()*3),result=(i-bot+3)%3;choices.replaceChildren();controls.replaceChildren();for(const [label,k] of [['Você',i],['Adversário',bot]]){const el=document.createElement('div');el.innerHTML='<small>'+label+'</small><span>'+icons[k]+'</span>'+names[k];choices.append(el)}status.textContent=result===0?'Empate!':result===1?'Você venceu! Escolha quem começa.':'O adversário venceu!';if(result===0){control('Jogar novamente',openingInitiative);control('Ceder a iniciativa',()=>finish(1))}else if(result===1){control('Começar partida',()=>finish(0));control('Ceder a vez',()=>finish(1))}else control('Continuar',()=>finish(1))};choices.append(b)});control('Ceder a iniciativa',()=>finish(1));control('Voltar',()=>screen('select'))}
 
@@ -53,4 +55,141 @@ function inspectCreature(k){const x=roster[k];if(!x?.creature)return;const cards
 for(const b of $('prepViews').children)b.onclick=()=>{const view=b.dataset.view;category=view==='formation'?'creature':view;selected=null;library();prepView(view)};$('closeInspect').onclick=()=>$('inspectCard').close();
 
 function renderModes(){const root=$('modeCards');root.replaceChildren();for(const [n,name] of [[1,'Duelo'],[3,'Escaramuça'],[6,'Batalha completa']]){const b=document.createElement('button');b.setAttribute('aria-pressed',String(Number($('mode').value)===n));const rows=n===6?[3,2,1]:n===3?[2,1]:[1];let shapes='';rows.forEach((count,d)=>{for(let j=0;j<count;j++){const x=60+(j-(count-1)/2)*29-8,y=43-d*15;shapes+='<rect x="'+x+'" y="'+y+'" width="16" height="13" fill="#543b45" stroke="#dc8181"/><rect x="'+x+'" y="'+(110-y-13)+'" width="16" height="13" fill="#254d60" stroke="#00cfff"/>'}});b.innerHTML='<svg viewBox="0 0 120 110" aria-hidden="true">'+shapes+'</svg><strong>'+n+' × '+n+'</strong><small>'+name+'</small>';b.onclick=()=>{if(Number($('mode').value)!==n){$('mode').value=String(n);resetFormation()}renderModes()};root.append(b)}}
-$('configBack').onclick=()=>screen('home');$('prepareTeam').onclick=()=>screen('select');renderModes();
+$('configBack').onclick=()=>net?leaveOnline():screen(onlineConfig?'online':'home');$('prepareTeam').onclick=()=>onlineConfig&&!net?createOnline():screen('select');renderModes();
+
+
+// Private rooms: host resolves the game, guest submits versioned commands.
+function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return (h>>>0).toString(16)}
+function mySide(){return net&&!net.host?1:0}
+function notice(msg){$('onlineNotice').hidden=!msg;$('onlineNotice').textContent=msg||''}
+function onlineStatus(msg){$('onlineStatus').textContent=msg}
+function showLobby(msg){screen('online');$('onlineEntry').hidden=!!net;$('roomInfo').hidden=!net;$('roomCode').textContent=net?.code||'';$('roomWaiting').textContent=msg||''}
+function configOnline(){onlineConfig=true;$('opponentType').textContent='Jogador online';renderModes();screen('config')}
+$('onlinePlay').onclick=()=>{onlineStatus('');showLobby('')};
+$('createRoom').onclick=configOnline;
+$('onlineBack').onclick=()=>net?leaveOnline():screen('home');
+$('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(net.code);onlineStatus('Código copiado!')}catch{onlineStatus('Copie o código exibido acima.')}};
+async function createOnline(){
+ if(net)return;
+ const session={code:roomCode(),token:crypto.randomUUID()};
+ $('prepareTeam').disabled=true;
+ try{const data=await roomRequest(session,'create',{size:Number($('mode').value),hand:Number(handSize.value),catalog:catalogVersion()});connectOnline(session,data);screen('select');notice('Sala '+net.code+' — compartilhe o código com seu amigo.')}
+ catch(e){showLobby('');onlineStatus(e.message)}finally{$('prepareTeam').disabled=false}
+}
+$('joinRoom').onclick=async()=>{
+ if(net)return;
+ const code=$('joinCode').value.trim().toUpperCase().replace(/\s/g,'');
+ if(!/^[A-F0-9]{12}$/.test(code)){onlineStatus('Digite o código de 12 caracteres.');return}
+ const session={code,token:crypto.randomUUID()};$('joinRoom').disabled=true;
+ try{const data=await roomRequest(session,'join');if(data.config.catalog!==catalogVersion()){await roomRequest(session,'leave');throw Error('Os catálogos são diferentes. Atualize o jogo e use os mesmos dados de cartas.')} $('mode').value=String(data.config.size);handSize.value=String(data.config.hand);resetFormation();connectOnline(session,data);screen('select');notice('Sala '+code+' — prepare sua equipe.')}
+ catch(e){onlineStatus(e.message)}finally{$('joinRoom').disabled=false}
+};
+function connectOnline(session,data){
+ net={...session,host:data.host,revision:data.revision,stage:'prep',busy:false,ready:false,remoteReady:data.ready,connected:data.connected};
+ onlineConfig=true;$('opponentType').textContent='Jogador online';$('start').textContent='Confirmar equipe →';
+ $('backHome').onclick=()=>leaveOnline();net.timer=setInterval(pollOnline,1200);
+}
+function encodeTeam(){return {units:roster.map(x=>({index:creatures.indexOf(x.creature),gear:x.gear,mugic:x.mugic||'heal'})),fields:[...chosenFields]}}
+function decodeTeam(data){
+ if(!data||!Array.isArray(data.units)||data.units.length!==roster.length||!Array.isArray(data.fields)||data.fields.length!==5||new Set(data.fields).size!==5||data.fields.some(id=>!Object.hasOwn(arenaCatalog,id)))return null;
+ if(data.units.some(x=>!x||!Number.isInteger(x.index)||!creatures[x.index]||!Object.hasOwn(gearCatalog,x.gear)||!Object.hasOwn(mugicCatalog,x.mugic)))return null;
+ return data.units.map(x=>({creature:creatures[x.index],gear:x.gear,mugic:x.mugic}));
+}
+async function readyOnline(){
+ if(!net||net.busy||net.ready||$('start').disabled)return;
+ const n=net;n.busy=true;
+ try{
+  if(!n.host)await roomRequest(n,'ready',encodeTeam());
+  if(net!==n)return;
+  n.ready=true;n.stage='waiting';showLobby(n.host?'Aguardando seu amigo confirmar a equipe…':'Equipe pronta. Aguardando o anfitrião…');onlineStatus('');
+ }catch(e){notice(e.message)}finally{n.busy=false}
+}
+function snapshot(){
+ return JSON.parse(JSON.stringify({stage:net.stage,rps:net.rps,rpsWinner:net.rpsWinner,winner:net.winner,cells,priority,duel,phase,attackSide,moveFirst,remaining,pool,state}));
+}
+function guestView(full){
+ const view=structuredClone(full);
+ if(view.state?.decks?.player){const d=view.state.decks.player;d.hand=[];d.draw=Array(d.draw.length).fill(null);d.discard=Array(d.discard.length).fill(null)}
+ // Do not send the host's RPS choice until both have chosen.
+ if(view.rps&&view.rps[1]===null)view.rps[0]=null;
+ return view;
+}
+async function publishOnline(n,ack=null){
+ if(state?.log?.length>100)state.log=state.log.slice(0,100);const full=snapshot(),data=await roomRequest(n,'publish',{full,view:guestView(full),ack},n.revision);n.revision=data.revision;n.unsent=false;
+}
+function applySnapshot(s){
+ net.stage=s.stage;net.rps=s.rps;net.rpsWinner=s.rpsWinner;net.winner=s.winner;
+ ({cells,priority,duel,phase,attackSide,moveFirst,remaining,pool,state}=s);activeCell=-1;
+ if(s.stage==='initiative')showOnlineInitiative();else if(s.stage==='board')showBoard();else if(s.stage==='battle'||s.stage==='result')renderOnlineBattle();
+}
+async function pollOnline(){
+ const n=net;if(!n||n.busy)return;n.busy=true;
+ try{
+  let data=await roomRequest(n,'read');if(net!==n)return;
+  if(n.host){
+   n.revision=data.revision;n.connected=data.connected;n.remoteReady=data.ready;
+   if(n.unsent){await publishOnline(n,n.ack);return}
+   if(n.stage==='waiting'&&n.ready&&data.ready){
+    const team=decodeTeam(data.team);if(!team){showLobby('Equipe adversária inválida.');return}
+    n.enemyTeam=team;pool=[...chosenFields.map(id=>({id,side:0})),...data.team.fields.map(id=>({id,side:1}))];
+    setupBoard();n.unsent=true;await publishOnline(n);
+   }else if(data.pending&&n.stage!=='waiting'&&n.stage!=='prep'){
+    executeOnline(1,data.pending.type,data.pending);n.ack=data.pending.id;n.unsent=true;await publishOnline(n,n.ack);
+   }else if(n.stage==='prep'){notice('Sala '+n.code+(data.connected?' • Amigo conectado':' • Aguardando amigo'))}
+  }else if(data.state&&data.revision!==n.revision){n.revision=data.revision;applySnapshot(data.state)}
+  if(n.stage!=='prep')notice(data.waiting&&!n.host?'Enviando jogada…':'Sala '+n.code+' • Online');
+ }catch(e){if(net===n)notice('Conexão: '+e.message+' — tentando novamente.')}finally{n.busy=false}
+}
+function showOnlineInitiative(){
+ screen('initiative');const names=['Pedra','Papel','Tesoura'],icons=['✊','✋','✌️'],own=mySide(),choices=$('initiativeChoices'),controls=$('initiativeControls');choices.replaceChildren();controls.replaceChildren();
+ const btn=(root,label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;root.append(b)};
+ if(net.rpsWinner!==null&&net.rpsWinner!==undefined){
+  $('initiativeStatus').textContent=net.rpsWinner===own?'Você venceu! Escolha quem começa.':'Seu amigo escolhe quem começa.';
+  for(let i=0;i<2;i++){const el=document.createElement('div');el.textContent=(i===own?'Você: ':'Amigo: ')+icons[net.rps[i]]+' '+names[net.rps[i]];choices.append(el)}
+  if(net.rpsWinner===own){btn(controls,'Começar partida',()=>onlineAct('start'));btn(controls,'Ceder a vez',()=>onlineAct('cede'))}
+ }else if(net.rps?.[own]!=null){$('initiativeStatus').textContent='Aguardando a escolha do seu amigo…'}
+ else{$('initiativeStatus').textContent='Escolha pedra, papel ou tesoura.';names.forEach((name,i)=>btn(choices,icons[i]+' '+name,()=>onlineAct('rps',{choice:i})));btn(controls,'Ceder iniciativa',()=>onlineAct('cede'))}
+ btn(controls,'Sair',()=>leaveOnline());
+}
+function startOnlineBoard(side){attackSide=priority=side;phase='attack';activeCell=-1;net.stage='board';showBoard()}
+function executeOnline(side,type,data={}){
+ if(net.stage==='initiative'){
+  if(type==='cede'&&(net.rpsWinner==null||net.rpsWinner===side)){startOnlineBoard(1-side);return true}
+  if(type==='start'&&net.rpsWinner===side){startOnlineBoard(side);return true}
+  if(type==='rps'&&net.rpsWinner==null&&net.rps[side]===null&&Number.isInteger(data.choice)&&data.choice>=0&&data.choice<3){
+   net.rps[side]=data.choice;
+   if(net.rps.every(v=>v!==null)){const result=(net.rps[0]-net.rps[1]+3)%3;if(result===0){net.rps=[null,null];notice('Empate! Joguem novamente.')}else net.rpsWinner=result===1?0:1}
+   showOnlineInitiative();return true;
+  }
+ }
+ if(net.stage==='board'&&priority===side){
+  if(type==='pass'&&(phase!=='attack'||!moves(side).length)){advancePhase();return true}
+  if(type==='move'&&Number.isInteger(data.from)&&Number.isInteger(data.to)&&moves(side).some(([i,j])=>i===data.from&&j===data.to)){moveUnit(data.from,data.to);return true}
+ }
+ if(net.stage==='battle'&&type==='attack'&&playHuman(state,side,data.attack,attacks)){
+  if(state.over)resolveDuel();else renderOnlineBattle();return true
+ }
+ return false;
+}
+function renderOnlineBattle(){
+ screen('battle');
+ const original=state;
+ if(mySide()===1)state={...original,player:original.enemy,enemy:original.player,allies:original.enemies,enemies:original.allies,decks:{player:original.decks.enemy,enemy:original.decks.player}};
+ render();state=original;
+ $('location').textContent=fields[state.field]+' • '+(state.combatSide===mySide()?'Sua vez':'Vez do adversário')+' • Turno '+state.turn;
+ $('rematch').hidden=true;$('change').hidden=true;
+ if(net.stage==='result'){$('result').hidden=false;$('resultTitle').textContent=net.winner===mySide()?'Equipe vencedora!':'Equipe derrotada!'}
+}
+async function onlineAct(type,data={}){
+ const n=net;if(!n||n.busy||n.unsent)return;n.busy=true;
+ try{
+  if(n.host){if(!executeOnline(0,type,data))return;n.unsent=true;n.ack=null;await publishOnline(n)}
+  else {await roomRequest(n,'command',{...data,type,id:crypto.randomUUID()},n.revision);notice('Enviando jogada…')}
+ }catch(e){notice(e.message)}finally{n.busy=false}
+}
+async function leaveOnline(){
+ if(!net||!confirm('Sair da sala multiplayer?'))return;
+ const n=net;net=null;clearInterval(n.timer);boardEpoch++;notice('');onlineConfig=false;
+ try{await roomRequest(n,n.host?'close':'leave')}catch{}
+ $('start').textContent='Iniciar duelo →';$('backHome').onclick=()=>{renderModes();screen('config')};$('rematch').hidden=false;$('change').hidden=false;resetFormation();screen('home');
+}
