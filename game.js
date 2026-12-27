@@ -1,4 +1,4 @@
-import {roomRequest,roomCode} from './online.js?v=19';
+import {roomRequest,roomCode} from './online.js?v=20';
 import {createTeamBattle} from './teams.js';
 import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor} from './equipment.js';
 import {loadCatalog} from './catalog.js';
@@ -31,9 +31,9 @@ function formation(){const n=roster.length,rows=n===6?[3,2,1]:n===3?[2,1]:[1];$(
 function resetFormation(){chosenFields=Array(5).fill(null);roster=Array.from({length:Number($('mode').value)},()=>({creature:null,gear:'none',mugic:null}));selected=null;category='creature';formation();library();prepView('formation')}
 $('wheelUp').onclick=()=>$('wheel').scrollBy({top:-160,behavior:'smooth'});$('wheelDown').onclick=()=>$('wheel').scrollBy({top:160,behavior:'smooth'});$('mode').onchange=resetFormation;resetFormation();
 function start(field){const team=roster.map(x=>({...x,mugic:x.mugic||'heal'}));const opponents=team.map((_,j)=>({creature:creatures[(j+1)%creatures.length],gear:'none',mugic:'heal'}));state=team.length>1?createTeamBattle(team,opponents,field):createBattle(fighter(team[0].creature,team[0].gear,team[0].mugic),fighter(opponents[0].creature,'none','heal'),field);state.handSize=Number(handSize.value);render()}
-function screen(name){for(const id of ['home','online','config','select','battle','roulette','board','initiative'])$(id+'Screen').hidden=id!==name;window.scrollTo(0,0)}
+function screen(name){for(const id of ['home','online','spectator','config','select','battle','roulette','board','initiative'])$(id+'Screen').hidden=id!==name;window.scrollTo(0,0)}
 function begin(){if(net){readyOnline();return}if(rolling||chosenFields.some(v=>!v))return;pool=[...chosenFields.map(id=>({id,side:0})),...Object.keys(arenaCatalog).sort(()=>Math.random()-.5).slice(0,5).map(id=>({id,side:1}))];setupBoard()}
-$('play').onclick=()=>{onlineConfig=false;$('opponentType').textContent='Computador';renderModes();screen('config')};$('backHome').onclick=()=>{renderModes();screen('config')};$('start').onclick=begin;$('rematch').onclick=begin;$('change').onclick=()=>screen('select');$('finish').onclick=()=>net?leaveOnline():screen('home');$('leave').onclick=()=>{if(net){leaveOnline();return}if(state.over||confirm('Abandonar esta partida?'))screen('select')};screen('home');
+$('play').onclick=()=>{onlineConfig=false;$('spectatorConfig').hidden=true;$('opponentType').textContent='Computador';renderModes();screen('config')};$('backHome').onclick=()=>{renderModes();screen('config')};$('start').onclick=begin;$('rematch').onclick=begin;$('change').onclick=()=>screen('select');$('finish').onclick=()=>net?leaveOnline():screen('home');$('leave').onclick=()=>{if(net){leaveOnline();return}if(state.over||confirm('Abandonar esta partida?'))screen('select')};screen('home');
 
 function spin(done){if(rolling)return;rolling=true;screen('roulette');const pick=()=>pool[Math.floor(Math.random()*pool.length)],winner=pick(),items=Array.from({length:34},pick);items[29]=winner;const track=$('rouletteTrack');$('rouletteResult').textContent='';track.replaceChildren(...items.map(x=>{const el=document.createElement('div');el.className='roulette-card'+(x.side?' enemy-field':'');const icon=document.createElement('span');icon.textContent='▤';const name=document.createElement('strong');name.textContent=arenaCatalog[x.id].name;el.append(icon,name);return el}));track.style.transition='none';track.style.transform='translateX(-66px)';const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;requestAnimationFrame(()=>requestAnimationFrame(()=>{track.style.transition=reduced?'none':'transform 3s cubic-bezier(.12,.72,.12,1)';track.style.transform='translateX('+(-29*140-66)+'px)';setTimeout(()=>{$('rouletteResult').textContent=arenaCatalog[winner.id].name;setTimeout(()=>{rolling=false;done(winner.id)},reduced?100:850)},reduced?0:3100)}))}
 
@@ -64,7 +64,7 @@ function mySide(){return net&&!net.host?1:0}
 function notice(msg){$('onlineNotice').hidden=!msg;$('onlineNotice').textContent=msg||''}
 function onlineStatus(msg){$('onlineStatus').textContent=msg}
 function showLobby(msg){screen('online');$('onlineEntry').hidden=!!net;$('roomInfo').hidden=!net;$('roomCode').textContent=net?.code||'';$('roomWaiting').textContent=msg||''}
-function configOnline(){onlineConfig=true;$('opponentType').textContent='Jogador online';renderModes();screen('config')}
+function configOnline(){onlineConfig=true;$('spectatorConfig').hidden=false;$('opponentType').textContent='Jogador online';renderModes();screen('config')}
 $('onlinePlay').onclick=()=>{onlineStatus('');showLobby('')};
 $('createRoom').onclick=configOnline;
 $('onlineBack').onclick=()=>net?leaveOnline():screen('home');
@@ -73,16 +73,16 @@ async function createOnline(){
  if(net)return;
  const session={code:roomCode(),token:crypto.randomUUID()};
  $('prepareTeam').disabled=true;
- try{const data=await roomRequest(session,'create',{size:Number($('mode').value),hand:Number(handSize.value),catalog:catalogVersion()});connectOnline(session,data);screen('select');notice('Sala '+net.code+' — compartilhe o código com seu amigo.')}
+ try{const data=await roomRequest(session,'create',{size:Number($('mode').value),hand:Number(handSize.value),catalog:catalogVersion(),spectators:$('allowSpectators').checked});session.code=data.code;connectOnline(session,data);screen('select');notice('Sala '+net.code+' — compartilhe o código com seu amigo.')}
  catch(e){showLobby('');onlineStatus(e.message)}finally{$('prepareTeam').disabled=false}
 }
 $('joinRoom').onclick=async()=>{
- if(net)return;
- const code=$('joinCode').value.trim().toUpperCase().replace(/\s/g,'');
- if(!/^[A-F0-9]{12}$/.test(code)){onlineStatus('Digite o código de 12 caracteres.');return}
- const session={code,token:crypto.randomUUID()};$('joinRoom').disabled=true;
+ if(net||watchSession||joiningWatch)return;
+ const code=$('joinCode').value.trim();
+ if(!/^\d{6}$/.test(code)){onlineStatus('Digite os 6 números da sala.');return}
+ const session={code,token:crypto.randomUUID()};$('joinRoom').disabled=true;$('watchRoom').disabled=true;
  try{const data=await roomRequest(session,'join');if(data.config.catalog!==catalogVersion()){await roomRequest(session,'leave');throw Error('Os catálogos são diferentes. Atualize o jogo e use os mesmos dados de cartas.')} $('mode').value=String(data.config.size);handSize.value=String(data.config.hand);resetFormation();connectOnline(session,data);screen('select');notice('Sala '+code+' — prepare sua equipe.')}
- catch(e){onlineStatus(e.message)}finally{$('joinRoom').disabled=false}
+ catch(e){onlineStatus(e.message)}finally{$('joinRoom').disabled=false;$('watchRoom').disabled=false}
 };
 function connectOnline(session,data){
  net={...session,host:data.host,revision:data.revision,stage:'prep',busy:false,ready:false,remoteReady:data.ready,connected:data.connected};
@@ -192,4 +192,76 @@ async function leaveOnline(){
  const n=net;net=null;clearInterval(n.timer);boardEpoch++;notice('');onlineConfig=false;
  try{await roomRequest(n,n.host?'close':'leave')}catch{}
  $('start').textContent='Iniciar duelo →';$('backHome').onclick=()=>{renderModes();screen('config')};$('rematch').hidden=false;$('change').hidden=false;resetFormation();screen('home');
+}
+
+// Read-only spectator UI; independent from player state and player controls.
+let watchSession=null,joiningWatch=false;
+$('joinCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,6)});
+$('watchRoom').onclick=async()=>{
+ if(net||watchSession||joiningWatch)return;
+ const code=$('joinCode').value.trim();
+ if(!/^\d{6}$/.test(code)){onlineStatus('Digite os 6 números da sala.');return}
+ joiningWatch=true;for(const id of ['watchRoom','joinRoom','createRoom','onlineBack'])$(id).disabled=true;
+ const w={code,token:crypto.randomUUID(),revision:-1,busy:false};
+ try{
+  const data=await roomRequest(w,'watch');
+  watchSession=w;w.revision=data.revision;screen('spectator');renderWatch(data);
+  w.timer=setInterval(pollWatch,1600);
+ }catch(e){onlineStatus(e.message)}
+ finally{joiningWatch=false;for(const id of ['watchRoom','joinRoom','createRoom','onlineBack'])$(id).disabled=false}
+};
+function exitWatch(){
+ const w=watchSession;if(!w)return;
+ clearInterval(w.timer);watchSession=null;onlineStatus('');showLobby('');
+}
+$('watchLeave').onclick=exitWatch;
+async function pollWatch(){
+ const w=watchSession;if(!w||w.busy)return;w.busy=true;
+ try{
+  const data=await roomRequest(w,'watch');if(watchSession!==w)return;
+  $('watchConnection').textContent='Ao vivo';
+  if(data.revision!==w.revision||!data.state){w.revision=data.revision;renderWatch(data)}
+ }catch(e){
+  if(watchSession!==w)return;
+  if(e.message.includes('indisponível')){exitWatch();onlineStatus('A sala foi encerrada ou não permite espectadores.')}
+  else $('watchConnection').textContent='Reconectando…';
+ }finally{w.busy=false}
+}
+function renderWatch(data){
+ const s=data.state,root=$('watchContent'),status=$('watchStatus'),log=$('watchLog');
+ $('watchTitle').textContent='ESPECTADOR • SALA '+data.code;$('watchConnection').textContent='Ao vivo';
+ root.replaceChildren();log.textContent='';log.hidden=true;
+ const sideName=side=>side===0?'Jogador 1':'Jogador 2';
+ const empty=message=>{const p=document.createElement('p');p.className='watch-empty';p.textContent=message;root.append(p)};
+ if(!s){status.textContent='Aguardando início';empty(data.connected?'Os jogadores estão preparando as equipes.':'Aguardando o segundo jogador.');return}
+ if(s.stage==='initiative'){status.textContent='Definindo iniciativa';empty('Os jogadores estão decidindo quem começa.');return}
+ if(s.stage==='board'){
+  status.textContent=sideName(s.priority)+' • '+(s.phase==='attack'?'Selecionando ataque':'Movimentação • '+s.remaining+'/2 restantes');
+  const groups=new Map();
+  for(const c of s.cells||[]){if(!groups.has(c.y))groups.set(c.y,[]);groups.get(c.y).push(c)}
+  const rows=[...groups.entries()].sort((a,b)=>a[0]-b[0]);
+  rows.forEach(([y,items],index)=>{
+   if(index===rows.length/2){const line=document.createElement('div');line.className='strategy-mid';root.append(line)}
+   const row=document.createElement('div');row.className='strategy-row';
+   items.sort((a,b)=>a.x-b.x).forEach(c=>{
+    const card=document.createElement('div');card.className='strategy-cell '+(c.unit?(c.side?'foe':'ally'):'empty');
+    if(c.unit){const icon=document.createElement('span');icon.textContent=c.unit.icon||'◆';const label=document.createElement('strong');label.textContent=c.unit.name;const hp=document.createElement('small');hp.textContent=c.unit.hp+'/'+c.unit.max;card.append(icon,label,hp)}
+    else card.textContent='·';row.append(card)
+   });root.append(row)
+  });
+ }else if(s.stage==='battle'||s.stage==='result'){
+  const battle=s.battle||{};
+  status.textContent=s.stage==='result'?sideName(s.winner)+' venceu a partida!':(fields[battle.field]||'Arena')+' • '+sideName(battle.combatSide)+' ataca • Turno '+(battle.turn||1);
+  const duel=document.createElement('div');duel.className='watch-duel';
+  for(const [i,f] of [battle.player,battle.enemy].entries()){
+   if(!f)continue;
+   const article=document.createElement('article');article.className='watch-fighter '+(i?'foe':'ally');
+   const side=document.createElement('small');side.textContent=sideName(i);
+   const icon=document.createElement('div');icon.className='watch-portrait';icon.textContent=f.icon||'◆';
+   const title=document.createElement('h2');title.textContent=f.name;
+   const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.style.width=Math.min(100,Math.max(0,100*Number(f.hp)/Math.max(1,Number(f.max))))+'%';bar.append(fill);
+   const hp=document.createElement('p');hp.textContent='Energia '+f.hp+'/'+f.max;article.append(side,icon,title,bar,hp);duel.append(article)
+  }root.append(duel)
+ }else{status.textContent='Aguardando atualização';empty('A partida está sendo sincronizada.')}
+ if(Array.isArray(s.battle?.log)&&s.battle.log.length){log.hidden=false;log.textContent=s.battle.log.slice(0,8).join('\n')}
 }
