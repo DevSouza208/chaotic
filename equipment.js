@@ -1,0 +1,5 @@
+export const gearCatalog={none:{name:'Nenhum'},blade:{name:'Lâmina',damage:5},armor:{name:'Armadura',energy:15},shield:{name:'Escudo',reduction:4},boots:{name:'Botas de vento',stats:{speed:20}},focus:{name:'Amuleto musical',charges:1},fireguard:{name:'Proteção ígnea',resistance:{fogo:8}}};
+export const mugicCatalog={heal:{name:'Melodia vital',cost:1,heal:25},fear:{name:'Cântico do medo',cost:1,fear:2},purify:{name:'Melodia purificadora',cost:1,cleanse:true,heal:10},power:{name:'Hino de poder',cost:1,boost:8,duration:3},drain:{name:'Dissonância',cost:2,damage:25}};
+export const arenaCatalog={city:{name:'Cidade',description:'Campo neutro'},lava:{name:'Lago de lava',description:'Fogo +5 de dano',bonus:{fogo:5}},desert:{name:'Deserto',description:'Ar +5 de dano',bonus:{ar:5}},forest:{name:'Floresta',description:'Terra +5 de dano',bonus:{terra:5}},river:{name:'Rio',description:'Água +5 de dano',bonus:{'água':5}}};
+export function gearFor(id){return gearCatalog[id]||gearCatalog.none}
+export function mugicFor(id){return mugicCatalog[id]||mugicCatalog.heal}
