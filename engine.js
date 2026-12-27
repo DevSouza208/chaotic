@@ -12,3 +12,23 @@ function action(s,f,t,id,attacks,defend=false){const log=x=>s.log.unshift(x);for
 export function play(s,id,attacks){if(s.over)return false;initDecks(s,attacks);const p=s.player,e=s.enemy,d=s.decks.player;const discard=id.startsWith('discard:');if(discard){const index=Number(id.slice(8));if(!Number.isInteger(index)||!replaceCard(s,'player',index))return false;s.log.unshift(p.name+' descartou uma carta.')}else{if(id==='mugic'){if(p.charges<mugicFor(p.mugic).cost)return false}else if(id!=='defend'&&(!d.hand.includes(id)||blockers(attacks[id],p,e,s,id).length))return false;action(s,p,e,id,attacks);if(d.hand.includes(id))replaceCard(s,'player',d.hand.indexOf(id))}if(e.hp){const hand=s.decks.enemy.hand;const available=hand.filter(k=>!blockers(attacks[k],e,p,s,k).length).sort((a,b)=>damageFor(attacks[b],e,p,s,id==='defend')-damageFor(attacks[a],e,p,s,id==='defend'));const best=available[0];const lethal=best&&damageFor(attacks[best],e,p,s,id==='defend')>=p.hp;const choice=!lethal&&e.hp/e.max<.35&&e.charges>=mugicFor(e.mugic).cost&&e.mugic==='heal'?'mugic':best;if(choice){action(s,e,p,choice,attacks,id==='defend');if(hand.includes(choice))replaceCard(s,'enemy',hand.indexOf(choice))}else{action(s,e,p,'defend',attacks);if(hand.length)replaceCard(s,'enemy',0)}}s.over=!p.hp||!e.hp;if(s.over)s.log.unshift(p.hp?'Vitória!':'Derrota!');else s.turn++;return true}
 
 export function enemyOpening(s,attacks){initDecks(s,attacks);const e=s.enemy,p=s.player,hand=s.decks.enemy.hand;const best=hand.filter(id=>!blockers(attacks[id],e,p,s,id).length).sort((a,b)=>damageFor(attacks[b],e,p,s)-damageFor(attacks[a],e,p,s))[0];if(best){action(s,e,p,best,attacks);replaceCard(s,'enemy',hand.indexOf(best))}else if(hand.length){replaceCard(s,'enemy',0);s.log.unshift(e.name+' descartou uma carta.')}s.over=p.hp<=0;if(s.over)s.log.unshift('Derrota!');}
+
+
+// One action for a human-controlled side. The host validates and resolves it.
+export function playHuman(s,side,id,attacks){
+ if(s.over||s.combatSide!==side||typeof id!=='string')return false;
+ initDecks(s,attacks);
+ const key=side===0?'player':'enemy',f=s[key],target=s[side===0?'enemy':'player'],d=s.decks[key];
+ if(id.startsWith('discard:')){
+  const i=Number(id.slice(8));if(!Number.isInteger(i)||!replaceCard(s,key,i))return false;
+  s.log.unshift(f.name+' descartou uma carta.');
+ }else{
+  if(id==='mugic'){if(f.charges<mugicFor(f.mugic).cost)return false}
+  else if(id!=='defend'&&(!d.hand.includes(id)||blockers(attacks[id],f,target,s,id).length))return false;
+  action(s,f,target,id,attacks,s.defending===1-side);
+  if(d.hand.includes(id))replaceCard(s,key,d.hand.indexOf(id));
+ }
+ s.defending=id==='defend'?side:null;
+ s.over=!f.hp||!target.hp;s.combatSide=1-side;s.turn++;
+ return true;
+}
