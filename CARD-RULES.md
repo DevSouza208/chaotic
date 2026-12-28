@@ -34,3 +34,11 @@ Testes: node original-equipment-smoke.mjs; testes das etapas anteriores e fluxo 
 Efeitos: cura, dano direto (não consome escudo de ataques), medo, limpeza, ganho/perda de atributos, drenagem de carga, impulso temporário e silenciamento de magias. Curas respeitam a energia máxima, imunidade ao medo permanece válida, e silenciamento termina depois de ações válidas, incluindo descarte. O bot verifica as mesmas restrições.
 
 Teste: node original-magic-smoke.mjs; regressões das etapas anteriores. Próxima etapa: efeitos próprios de localizações. Valores e imagens provisórios, sem teste multiplayer ao vivo nesta versão.
+
+## Etapa 5 — localizações autorais (0.0.30)
+
+12 novas localizações em original-locations.js, integradas à biblioteca, roleta, descrição de combate e motor. As condições de atributos e o custo das magias usam modificadores temporários da arena, sem alterar os valores-base. Efeitos de entrada são aplicados uma vez por confronto depois do sorteio, inclusive no jogo online pelo host, e não ao renderizar a interface.
+
+Efeitos: bônus elementais e de atributos, regeneração, dano ambiental não letal, redução de ataques, aumento/redução de custo de magia, carga inicial por confronto, remoção/aplicação de medo, bônus multielemental e defesa reforçada. Valores de balanceamento são provisórios.
+
+Teste: node original-locations-smoke.mjs, regressões anteriores. Total do catálogo padrão: 97 entradas jogáveis, excluindo a opção Nenhum. Ainda sem ilustrações definitivas ou validação multiplayer real.
