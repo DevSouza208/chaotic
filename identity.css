@@ -327,3 +327,12 @@ small{color:var(--muted)}
 @media(max-width:900px){#deckCards{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
 
 #deckCards.drag-over{outline:2px dashed var(--gold);outline-offset:-4px}
+
+/* Locais são cartas horizontais */
+#selectScreen #wheel button[data-category=field]{width:min(100%,190px);aspect-ratio:88/63}
+#selectScreen #wheel button[data-category=field]>.card-image-icon.has-card-image img{position:absolute;left:50%;top:50%;width:71.6%;height:auto;max-height:none;transform:translate(-50%,-50%) rotate(90deg)}
+#selectScreen #fieldSlots button{width:min(31%,240px);aspect-ratio:88/63;position:relative;overflow:hidden}
+#selectScreen #fieldSlots .has-card-image>.card-remote-image{position:absolute;left:50%;top:50%;width:71.6%;height:auto;max-height:none;transform:translate(-50%,-50%) rotate(90deg)}
+.card-detail-art.landscape{aspect-ratio:88/63}
+.card-detail-art.landscape .card-image-icon.has-card-image{position:relative}
+.card-detail-art.landscape .card-image-icon.has-card-image img{position:absolute;left:50%;top:50%;width:71.6%;height:auto;transform:translate(-50%,-50%) rotate(90deg)}

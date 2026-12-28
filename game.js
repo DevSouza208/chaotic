@@ -67,7 +67,7 @@ function cardDetailData(type,id){
 function openCardDetail(type,id){
  const data=cardDetailData(type,id);if(!data)return;
  const body=$('cardDetailBody');
- body.innerHTML='<div class="card-detail-art">'+artMark(data.artId,data.icon)+'</div><div class="card-detail-info"><h2>'+esc(data.name)+'</h2>'+data.rows.filter(([,v])=>v!==''&&v!=null).map(([k,v])=>'<p><strong>'+esc(k)+'</strong><span>'+esc(v)+'</span></p>').join('')+'<button class="primary" id="useCardDetail">'+(type==='attack'?(chosenAttacks.includes(id)?'Remover do baralho':'Adicionar ao baralho'):'Selecionar esta carta')+'</button></div>';
+ body.innerHTML='<div class="card-detail-art'+(type==='field'?' landscape':'')+'">'+artMark(data.artId,data.icon)+'</div><div class="card-detail-info"><h2>'+esc(data.name)+'</h2>'+data.rows.filter(([,v])=>v!==''&&v!=null).map(([k,v])=>'<p><strong>'+esc(k)+'</strong><span>'+esc(v)+'</span></p>').join('')+'<button class="primary" id="useCardDetail">'+(type==='attack'?(chosenAttacks.includes(id)?'Remover do baralho':'Adicionar ao baralho'):'Selecionar esta carta')+'</button></div>';
  $('useCardDetail').onclick=()=>{
   if(type==='attack'){
    if(chosenAttacks.includes(id))chosenAttacks=chosenAttacks.filter(k=>k!==id);
@@ -91,7 +91,7 @@ function library(){
  const fold=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');const query=fold($('librarySearch').value.trim());const matches=(name,detail)=>!query||query.split(/\s+/).every(q=>fold(name+' '+detail).includes(q));$('libraryCount').textContent=list.filter(x=>x[0]!=='none'&&matches(x[1],x[3])).length+' cartas';const scroll=$('wheel').scrollTop;$('wheel').replaceChildren();
  for(const [id,name,icon,detail] of list){
   if(!matches(name,detail))continue;
-  const b=document.createElement('button');b.draggable=true;if(category==='creature'){const c=creatures[Number(id)];b.title=c.ability?c.ability.name+': '+c.ability.description:detail}else if(category==='gear'||category==='field'||category==='mugic'){b.title=detail}b.innerHTML=artMark(category==='creature'?creatures[Number(id)].id:id,icon)+'<strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small>';b.setAttribute('aria-pressed',String(category==='attack'?chosenAttacks.includes(id):selected?.type===category&&selected?.id===id));const item={type:category,id};
+  const b=document.createElement('button');b.dataset.category=category;b.draggable=true;if(category==='creature'){const c=creatures[Number(id)];b.title=c.ability?c.ability.name+': '+c.ability.description:detail}else if(category==='gear'||category==='field'||category==='mugic'){b.title=detail}b.innerHTML=artMark(category==='creature'?creatures[Number(id)].id:id,icon)+'<strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small>';b.setAttribute('aria-pressed',String(category==='attack'?chosenAttacks.includes(id):selected?.type===category&&selected?.id===id));const item={type:category,id};
   b.onclick=()=>openCardDetail(category,id);
   b.ondragstart=e=>{selected=item;e.dataTransfer.setData('text/plain',JSON.stringify(item));e.dataTransfer.effectAllowed='copy'};$('wheel').append(b)
  }$('wheel').scrollTop=scroll;
