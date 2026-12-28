@@ -50,3 +50,15 @@ Teste: node original-locations-smoke.mjs, regressões anteriores. Total do catá
 Teste: node expansion31-smoke.mjs valida IDs e nomes únicos, todas as 120 cartas (incluindo bloqueios, estado, custos e efeitos) e 40 simulações de duelos mistos de até 30 ações. As regressões das etapas anteriores continuam testadas.
 
 Total padrão: 43 criaturas, 63 ataques, 39 equipamentos, 37 magias e 35 localizações = 217 cartas jogáveis. A opção Nenhum não é contada. Os números são provisórios de balanceamento, e as cartas usam símbolos provisórios; o acervo oficial permanece separado. Teste multiplayer real ainda pendente.
+
+## Etapa 7 — estados táticos (0.0.32)
+
+40 cartas autorais em expansion32.js, oito por categoria. Novos estados persistem na criatura entre confrontos, são serializáveis pelo host e têm indicação na tela de combate:
+- Barreira: reserva acumulável de até 20, absorve ataques após outras reduções, não absorve dano mágico. Prévia de dano não consome a reserva.
+- Corrosão: dano não letal ao concluir cada ação própria, inclusive descarte. Não acumula intensidade; o efeito mais forte substitui o anterior, e reaplicação igual pode renovar a duração.
+- Ruptura: aumenta dano de ataques recebidos antes da defesa e da barreira. Expira após a quantidade de ações da criatura afetada.
+- Purificação: remove medo, silêncio, corrosão e ruptura, mas não a barreira. Imunidades e condições de uso permitem contra-jogo.
+
+As localizações podem conceder barreira ou aplicar/remover estados na entrada, uma vez por confronto. O bot considera barreiras e estados na escolha de ataques e magias. A biblioteca busca descrições de habilidades, e 'Nenhum' não conta como equipamento.
+
+Teste: node expansion32-smoke.mjs valida as 40 cartas individualmente, interações de barreira, imunidades, duração, serialização e 60 duelos mistos. Regra de sincronização de catálogo atualizada para 32. Total padrão: 51 criaturas, 71 ataques, 47 equipamentos, 45 magias, 43 localizações = 257 cartas jogáveis. Valores experimentais, sem ilustrações finais e sem teste multiplayer real nesta etapa.
