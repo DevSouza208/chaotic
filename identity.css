@@ -1001,29 +1001,20 @@ body[data-screen=select] header #backHome{
  #cardDetail .card-detail-tabs button{font-size:10px;padding:4px 5px}
 }
 
-/* Size each preparation tab independently: a single 240px card is the target.
-   Choose the largest physical size that fits all slots, allowing extra rows. */
+/* Fit every preparation slot in the measured panel, without implicit wrap or overflow. */
 #selectScreen .prep-field :is(#mugicSlots,#fieldSlots):not([hidden]){
- --tile-gap:12px;display:flex;flex-flow:row wrap;align-content:center;align-items:center;justify-content:center;
- gap:var(--tile-gap);overflow:auto
+ --tile-gap:12px;
+ display:grid;grid-template-columns:repeat(var(--slot-grid-cols,2),var(--slot-track-width,60px));
+ grid-template-rows:repeat(var(--slot-grid-rows,1),var(--slot-card-height,120px));
+ grid-auto-rows:0;column-gap:0;row-gap:var(--tile-gap);
+ align-content:center;justify-content:center;align-items:center;justify-items:center;
+ overflow:hidden;
 }
-#selectScreen .prep-field #mugicSlots:not([hidden])>button:nth-child(n){
- flex:0 0 auto;width:var(--tab-card-unit,240px);height:auto;max-width:none;aspect-ratio:63/88
-}
+#selectScreen .prep-field #mugicSlots:not([hidden])>button:nth-child(n),
 #selectScreen .prep-field #fieldSlots:not([hidden])>button:nth-child(n){
- flex:0 0 auto;width:calc(var(--tab-card-unit,240px)*88/63);height:auto;max-width:none;aspect-ratio:88/63
+ box-sizing:border-box;min-width:0;min-height:0;max-width:none;max-height:none;
+ width:var(--slot-card-width,100px);height:var(--slot-card-height,120px);
 }
-#selectScreen .prep-field #mugicSlots:has(>button:nth-child(1)):not(:has(>button:nth-child(2))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1),calc((100cqh - 8px - 0*var(--tile-gap))/1*63/88))))}
-#selectScreen .prep-field #mugicSlots:has(>button:nth-child(2)):not(:has(>button:nth-child(3))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2),calc((100cqh - 8px - 0*var(--tile-gap))/1*63/88))))}
-#selectScreen .prep-field #mugicSlots:has(>button:nth-child(3)):not(:has(>button:nth-child(4))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1),calc((100cqh - 8px - 2*var(--tile-gap))/3*63/88)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3),calc((100cqh - 8px - 0*var(--tile-gap))/1*63/88))))}
-#selectScreen .prep-field #mugicSlots:has(>button:nth-child(4)):not(:has(>button:nth-child(5))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1),calc((100cqh - 8px - 3*var(--tile-gap))/4*63/88)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 3*var(--tile-gap))/4),calc((100cqh - 8px - 0*var(--tile-gap))/1*63/88))))}
-#selectScreen .prep-field #mugicSlots:has(>button:nth-child(5)):not(:has(>button:nth-child(6))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1),calc((100cqh - 8px - 4*var(--tile-gap))/5*63/88)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2),calc((100cqh - 8px - 2*var(--tile-gap))/3*63/88)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 3*var(--tile-gap))/4),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 4*var(--tile-gap))/5),calc((100cqh - 8px - 0*var(--tile-gap))/1*63/88))))}
-#selectScreen .prep-field #mugicSlots:has(>button:nth-child(6)):not(:has(>button:nth-child(7))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1),calc((100cqh - 8px - 5*var(--tile-gap))/6*63/88)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2),calc((100cqh - 8px - 2*var(--tile-gap))/3*63/88)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 3*var(--tile-gap))/4),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 4*var(--tile-gap))/5),calc((100cqh - 8px - 1*var(--tile-gap))/2*63/88)),min(calc((100cqw - 8px - 5*var(--tile-gap))/6),calc((100cqh - 8px - 0*var(--tile-gap))/1*63/88))))}
-#selectScreen .prep-field #fieldSlots:has(>button:nth-child(1)):not(:has(>button:nth-child(2))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1*63/88),calc((100cqh - 8px - 0*var(--tile-gap))/1))))}
-#selectScreen .prep-field #fieldSlots:has(>button:nth-child(2)):not(:has(>button:nth-child(3))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2*63/88),calc((100cqh - 8px - 0*var(--tile-gap))/1))))}
-#selectScreen .prep-field #fieldSlots:has(>button:nth-child(3)):not(:has(>button:nth-child(4))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1*63/88),calc((100cqh - 8px - 2*var(--tile-gap))/3)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3*63/88),calc((100cqh - 8px - 0*var(--tile-gap))/1))))}
-#selectScreen .prep-field #fieldSlots:has(>button:nth-child(4)):not(:has(>button:nth-child(5))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1*63/88),calc((100cqh - 8px - 3*var(--tile-gap))/4)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 3*var(--tile-gap))/4*63/88),calc((100cqh - 8px - 0*var(--tile-gap))/1))))}
-#selectScreen .prep-field #fieldSlots:has(>button:nth-child(5)):not(:has(>button:nth-child(6))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1*63/88),calc((100cqh - 8px - 4*var(--tile-gap))/5)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2*63/88),calc((100cqh - 8px - 2*var(--tile-gap))/3)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 3*var(--tile-gap))/4*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 4*var(--tile-gap))/5*63/88),calc((100cqh - 8px - 0*var(--tile-gap))/1))))}
 @media(max-width:650px){#selectScreen .prep-field :is(#mugicSlots,#fieldSlots):not([hidden]){--tile-gap:5px}}
 
 /* Tactical field: compact sidebar and card-first board. */
