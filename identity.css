@@ -777,3 +777,25 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
  #battleScreen #mugicBar .mugic-card{flex-basis:clamp(88px,calc((100cqh - 105px)*63/88 + 8px),160px);width:clamp(88px,calc((100cqh - 105px)*63/88 + 8px),160px)}
  #battleScreen #combatControls{grid-column:1/-1;grid-row:3}
 }
+
+/* Minimal battle header and action area. */
+header #leave{display:none;background:#191d22;border:1px solid #383e45;border-radius:5px;color:var(--text);font-size:12px;padding:5px 9px;white-space:nowrap}
+body[data-screen=battle] header #leave{display:inline-flex;align-items:center;justify-content:center}
+#battleScreen:not([hidden]){grid-template-rows:minmax(240px,1fr) minmax(235px,1.1fr);gap:8px}
+#battleScreen .hand-zone{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+#battleScreen .hand-zone:has(#mugicBar:empty){grid-template-columns:minmax(0,1fr) 0}
+#battleScreen #location{cursor:help}
+#battleScreen #battleEvent{color:#c8cdd4}
+@media(max-width:800px){
+ #battleScreen:not([hidden]){grid-template-rows:minmax(345px,1fr) minmax(260px,1fr)}
+ #battleScreen #mugicBar .mugic-card{flex-basis:clamp(88px,calc((100cqh - 69px)*63/88 + 8px),160px);width:clamp(88px,calc((100cqh - 69px)*63/88 + 8px),160px)}
+}
+@media(max-height:570px) and (min-width:801px){
+ #battleScreen:not([hidden]){grid-template-rows:minmax(220px,1fr) minmax(205px,1fr);gap:5px}
+}
+@media(max-width:480px){
+ body[data-screen=battle] header{padding-inline:6px;gap:6px}
+ body[data-screen=battle] header .hud-right{gap:5px}
+ body[data-screen=battle] header .hud-right small{display:none}
+ header #leave{font-size:10px;padding:4px 5px}
+}
