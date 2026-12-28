@@ -224,10 +224,55 @@ function library(){
 }
 $('librarySearch').oninput=library;$('autoDeck').onclick=()=>{chosenAttacks=suggestedDeck();formation();library()};$('clearDeck').onclick=()=>{chosenAttacks=[];formation();library()};
 
+// Select the largest uniform card size that fits every slot in the visible panel.
+function choosePrepCardGrid(width,height,count,ratio,gap,maxWidth){
+ let best=null;
+ for(let cols=1;cols<=count;cols++){
+  const rows=Math.ceil(count/cols);
+  // Each grid column has half a card and half a gap; reserve the outside half-gaps, too.
+  const cardWidth=Math.floor(Math.min(maxWidth,(width-cols*gap)/cols,(height-(rows-1)*gap)*ratio/rows));
+  if(cardWidth>0&&(!best||cardWidth>=best.width))best={cols,rows,width:cardWidth,height:Math.floor(cardWidth/ratio*100)/100};
+ }
+ return best;
+}
+function fitPrepSlots(panel){
+ const cards=[...panel.children].filter(el=>el.matches('button'));
+ if(!cards.length||!panel.clientWidth||!panel.clientHeight)return;
+ const css=getComputedStyle(panel);
+ const num=k=>parseFloat(css[k])||0;
+ const width=panel.clientWidth-num('paddingLeft')-num('paddingRight')-8;
+ const height=panel.clientHeight-num('paddingTop')-num('paddingBottom')-8;
+ const gap=num('rowGap');
+ const horizontal=panel.id==='fieldSlots';
+ const ratio=horizontal?88/63:63/88;
+ const best=choosePrepCardGrid(width,height,cards.length,ratio,gap,horizontal?240*88/63:240);
+ if(!best)return;
+ const {cols,rows,width:w,height:h}=best;
+ const vars={'--slot-grid-cols':cols*2,'--slot-grid-rows':rows,'--slot-track-width':(w+gap)/2+'px','--slot-card-width':w+'px','--slot-card-height':h+'px'};
+ for(const [key,value] of Object.entries(vars))panel.style.setProperty(key,String(value));
+ cards.forEach((card,index)=>{
+  const row=Math.floor(index/cols),pos=index%cols;
+  const inRow=Math.min(cols,cards.length-row*cols);
+  card.style.gridColumn=(cols-inRow+1+2*pos)+' / span 2';
+  card.style.gridRow=String(row+1);
+ });
+}
+function observePrepSlots(){
+ for(const id of ['fieldSlots','mugicSlots']){
+  const panel=$(id);
+  let frame=0;
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;fitPrepSlots(panel)})};
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(schedule).observe(panel);
+  new MutationObserver(schedule).observe(panel,{childList:true,attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('resize',schedule);
+  schedule();
+ }
+}
+
 function formation(){const n=roster.length,rows=n===6?[3,2,1]:n===3?[2,1]:[1];$('formation').dataset.count=String(n);$('prepMode').textContent=n+' × '+n;$('formation').replaceChildren();let i=0;for(const count of rows){const row=document.createElement('div');row.className='formation-row';for(let j=0;j<count;j++){const k=i++,x=roster[k],b=document.createElement('button');b.className='formation-slot';b.innerHTML=x.creature?artMark(x.creature.id,x.creature.icon)+esc(x.creature.name)+'<small>'+esc(gearCatalog[x.gear]?.name||'Sem equipamento')+'</small>':'<span>+</span><strong>Posição '+(k+1)+'</strong><small>Adicionar criatura</small>';b.setAttribute('aria-label','Posição '+(k+1));if(x.creature)bindCard(b,{type:'prep-creature',index:k},()=>inspectCreature(k));const stack=document.createElement('div');stack.className='formation-stack';stack.dataset.slot=String(k);stack.dataset.filled=String(!!x.creature);if(x.creature&&x.gear!=='none'){const under=document.createElement('button');under.className='gear-under';under.textContent=gearCatalog[x.gear]?.name||'Equipamento';under.title='Equipamento: '+under.textContent;artNode(under,x.gear);bindCard(under,{type:'prep-gear',index:k},()=>openCardDetail('gear',x.gear));stack.append(under)}stack.append(b);if(x.creature){const inspect=document.createElement('button');inspect.className='inspect-trigger';inspect.textContent='ⓘ';inspect.setAttribute('aria-label','Inspecionar '+x.creature.name);inspect.onclick=()=>inspectCreature(k);stack.append(inspect);}row.append(stack)}$('formation').append(row)}$('mugicSlots').replaceChildren();roster.forEach((x,k)=>{const b=document.createElement('button');b.dataset.slot=String(k);b.textContent=x.mugic?mugicCatalog[x.mugic].name:'＋ Mugic '+(k+1);artNode(b,x.mugic);if(x.mugic)bindCard(b,{type:'prep-mugic',index:k},()=>openCardDetail('mugic',x.mugic));$('mugicSlots').append(b)});$('fieldSlots').replaceChildren();chosenFields.forEach((id,k)=>{const b=document.createElement('button');b.dataset.slot=String(k);b.textContent=id?arenaCatalog[id].name:'＋ Local '+(k+1);if(id){b.title=localizedText(arenaCatalog[id].description);artNode(b,id);bindCard(b,{type:'prep-field',index:k},()=>openCardDetail('field',id))}$('fieldSlots').append(b)});renderDeck();const filled=roster.filter(x=>x.creature).length;$('prepStatus').textContent=filled+'/'+n+' criaturas • '+chosenFields.filter(Boolean).length+'/'+fieldLimit()+' locais • '+chosenAttacks.length+'/'+deckLimit()+' ataques';for(const [key,value,max] of [['Creatures',filled,n],['Fields',chosenFields.filter(Boolean).length,fieldLimit()],['Attacks',chosenAttacks.length,deckLimit()]]){$('count'+key).textContent=value+' / '+max;$('progress'+key).dataset.complete=String(value===max)}$('start').disabled=filled!==n||chosenFields.some(v=>!v)||chosenAttacks.length!==deckLimit()}
 const fieldLimit=(size=Number($('mode').value))=>size===6?5:size===3?3:1;
 function resetFormation(){$('fieldCountConfig').textContent=String(fieldLimit());chosenFields=Array(fieldLimit()).fill(null);roster=Array.from({length:Number($('mode').value)},()=>({creature:null,gear:'none',mugic:null}));selected=null;category='creature';$('librarySearch').value='';chosenAttacks=suggestedDeck();formation();library();prepView('formation')}
-$('wheelUp').onclick=()=>$('wheel').scrollBy({top:-160,behavior:'smooth'});$('wheelDown').onclick=()=>$('wheel').scrollBy({top:160,behavior:'smooth'});$('mode').onchange=resetFormation;resetFormation();
+$('wheelUp').onclick=()=>$('wheel').scrollBy({top:-160,behavior:'smooth'});$('wheelDown').onclick=()=>$('wheel').scrollBy({top:160,behavior:'smooth'});$('mode').onchange=resetFormation;resetFormation();observePrepSlots();
 function start(field){const team=roster.map(x=>({...x,mugic:x.mugic??null}));const opponents=team.map((_,j)=>({creature:creatures[(j+1)%creatures.length],gear:'none',mugic:randomMugic()}));state=team.length>1?createTeamBattle(team,opponents,field):createBattle(fighter(team[0].creature,team[0].gear,team[0].mugic),fighter(opponents[0].creature,'none',randomMugic()),field);state.handSize=Number(handSize.value);render()}
 $('quickSetup').onclick=()=>{if(!catalogReady)return;const dialog=$('quickSetupDialog');dialog.returnValue='cancel';if(!dialog.open)dialog.showModal()};
 $('quickSetupDialog').addEventListener('close',()=>{if($('quickSetupDialog').returnValue!=='confirm'||!catalogReady||document.body.dataset.screen!=='select')return;const available=shuffleList(creatures);roster.forEach((x,i)=>{x.creature=available[i%available.length];x.gear='none';x.mugic=randomMugic()});chosenFields=shuffleList(Object.keys(arenaCatalog)).slice(0,fieldLimit());chosenAttacks=suggestedDeck();selected=null;formation();library()});
