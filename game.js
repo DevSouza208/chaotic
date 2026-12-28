@@ -227,6 +227,7 @@ function renderLibraryFilters(){
  panel.hidden=category!=='creature';panel.replaceChildren();
  if(panel.hidden)return;
  for(const [options,active,label] of [[tribeFilters,libraryTribes,'Tribo'],[elementFilters,libraryElements,'Elementos']]){
+  const heading=document.createElement('div');heading.textContent=label==='Tribo'?'Tribo':'Elemento';heading.style.cssText='font-size:10px;line-height:1.2;color:#a1a8b3;margin:5px 0 3px;text-transform:uppercase;letter-spacing:.05em';panel.append(heading);
   const row=document.createElement('div');row.setAttribute('role','group');row.setAttribute('aria-label',label);row.style.cssText='display:grid;grid-template-columns:repeat('+options.length+',minmax(0,1fr));gap:4px;margin:3px 0';
   for(const [key,icon,color] of options){const b=document.createElement('button');b.type='button';b.textContent=icon;b.title=localizedTerm(key);b.setAttribute('aria-label',localizedTerm(key));b.setAttribute('aria-pressed',String(active.has(key)));b.style.cssText='min-width:0;min-height:0;padding:0;aspect-ratio:1;max-height:36px;border:1px solid '+(active.has(key)?color:'#343941')+';background:'+(active.has(key)?color+'33':'#191d23')+';color:'+color+';font-size:17px;border-radius:4px';b.onclick=()=>{if(active.has(key))active.delete(key);else active.add(key);$('wheel').scrollTop=0;library();$('libraryFilters').querySelectorAll('button')[options===tribeFilters?options.findIndex(x=>x[0]===key):tribeFilters.length+options.findIndex(x=>x[0]===key)]?.focus()};row.append(b)}
   panel.append(row)
