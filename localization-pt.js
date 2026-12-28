@@ -1,5 +1,6 @@
 // Interface localization. The player's imported text stays on the device.
 const KEY='perim-localized-text-pt-v1';
+const CATALOG_KEY='perim-imported-catalog-v1';
 const opt={sourceLanguage:'en',targetLanguage:'pt'};
 const terms=new Map(Object.entries({
  'courage':'Coragem','power':'Poder','wisdom':'Sabedoria','speed':'Velocidade',
@@ -18,12 +19,12 @@ function pieces(value){return String(value??'').split(' • ').flatMap(p=>p.star
 function simple(source){return terms.get(source.trim().toLowerCase())??null}
 function skip(source){return !source.trim()||!/[a-z]/i.test(source)||/^(?:Dano base \d+|Equipamento|Mugic|Localização|Nenhum|Sem equipamento)$/i.test(source.trim())}
 export function localizedText(value){
- return pieces(value).map(({prefix,source})=>prefix+(cache.get(source)??simple(source)??source)).join(' • ');
+ return cache.get(String(value??'').trim())??pieces(value).map(({prefix,source})=>prefix+(cache.get(source)??simple(source)??source)).join(' • ');
 }
 export function translationTargets(catalog){
  if(!catalog)return [];
  const texts=[...catalog.creatures.map(c=>c.ability?.description),...Object.values(catalog.attacks).map(c=>c.description),...Object.values(catalog.gear).map(c=>c.description),...Object.values(catalog.mugic).map(c=>c.description),...Object.values(catalog.arena).map(c=>c.description)];
- return [...new Set(texts.flatMap(pieces).map(p=>p.source).filter(s=>!skip(s)&&!simple(s)&&!cache.has(s)))];
+ return [...new Set(texts.filter(value=>!cache.has(String(value??'').trim())).flatMap(pieces).map(p=>p.source).filter(s=>!skip(s)&&!simple(s)&&!cache.has(s)))];
 }
 // Importers may provide reviewed Portuguese fields alongside the original.
 // This never modifies the raw catalog or the multiplayer fingerprint.
@@ -38,7 +39,40 @@ export function seedProvidedTranslations(value){
  }
 }
 export function initProvidedTranslations(){
- try{seedProvidedTranslations(JSON.parse(storage?.getItem('perim-imported-catalog-v1')||'null'))}catch{}
+ try{seedProvidedTranslations(JSON.parse(storage?.getItem(CATALOG_KEY)||'null'))}catch{}
+}
+// A portable copy keeps the original rule text and identifiers intact.
+// Only reviewed/provided or already translated fields are written.
+export function exportLocalizedCatalog(value){
+ const copy=structuredClone(value);
+ const list=Array.isArray(copy?.cartas)?copy.cartas:Array.isArray(copy?.cards)?copy.cards:Array.isArray(copy)?copy:null;
+ if(!list)throw Error('Catálogo inválido');
+ let translated=0,missing=0;
+ function complete(value){
+  const source=value.trim();
+  if(cache.has(source))return true;
+  return pieces(source).every(p=>skip(p.source)||simple(p.source)||cache.has(p.source));
+ }
+ for(const entry of list){
+  if(!entry||typeof entry!=='object')continue;
+  const d=entry.dados??entry.data??entry;
+  for(const [field,pt] of [['ability','ability_pt'],['initiative','initiative_pt']]){
+   const source=d[field];
+   if(typeof source!=='string'||!source.trim())continue;
+   if(!complete(source)){missing++;continue}
+   d[pt]=localizedText(source.trim());translated++;
+  }
+ }
+ return {catalog:copy,translated,missing,total:list.length};
+}
+function downloadCatalog(value,root){
+ const result=exportLocalizedCatalog(value);
+ if(result.missing)throw Error(result.missing+' campos ainda aguardam tradução.');
+ const url=URL.createObjectURL(new Blob([JSON.stringify(result.catalog,null,2)],{type:'application/json'}));
+ const link=root.createElement('a');
+ link.href=url;link.download='catalogo-pt-BR.json';root.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+ return result;
 }
 export async function translatePending(catalog,translator,report=()=>{}){
  const pending=translationTargets(catalog);let done=0,failed=0;
@@ -65,9 +99,11 @@ export function setupLocalization(catalog,root=document){
  const arrow=root.createElement('span');arrow.className='menu-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';button.append(symbol,name,arrow);
  const status=root.createElement('small');status.className='card-image-import-status';status.setAttribute('aria-live','polite');
  const pending=translationTargets(catalog).length;
- if(!pending){status.textContent='Descrições em português';button.hidden=true}
+ const exportButton=root.createElement('button');exportButton.type='button';exportButton.className='card-image-import-clear';exportButton.textContent='Baixar catálogo em português';exportButton.disabled=!!pending;
+ exportButton.onclick=()=>{try{const raw=JSON.parse(storage?.getItem(CATALOG_KEY)||'null');const result=downloadCatalog(raw,root);status.textContent=result.total+' cartas no arquivo • traduções incluídas. Importe esse JSON em outro aparelho para jogar em português.'}catch(e){status.textContent=e.message||'Não foi possível exportar o catálogo.'}};
+ if(!pending){status.textContent='Descrições em português • catálogo pronto';button.hidden=true}
  else status.textContent=pending+' descrições ou termos ainda sem tradução local';
- wrap.append(button,status);menu.append(wrap);
+ wrap.append(button,exportButton,status);menu.append(wrap);
  if(!pending)return;
  function fallback(){status.textContent='Tradutor local indisponível. Use o Chrome atualizado ou a opção Traduzir para português do navegador.';button.disabled=true}
  if(!globalThis.Translator?.create){fallback();return}
@@ -78,8 +114,9 @@ export function setupLocalization(catalog,root=document){
    status.textContent='Preparando tradutor local…';
    translator=await globalThis.Translator.create({...opt,monitor(m){m.addEventListener('downloadprogress',e=>{status.textContent='Baixando idioma: '+Math.round(e.loaded*100)+'%'})}});
    const result=await translatePending(catalog,translator,({done,failed,total})=>{status.textContent='Traduzindo '+(done+failed)+'/'+total+' textos…'});
+   exportButton.disabled=translationTargets(catalog).length>0;
    status.textContent=result.done+' textos traduzidos'+(result.failed?' • '+result.failed+' pendentes':'')+(result.saved?'':' • não foi possível salvar no navegador');
-   if(result.saved&&result.done){name.textContent=result.failed?'Aplicar tradução parcial':'Aplicar tradução';button.onclick=()=>location.reload();button.disabled=false;status.textContent+=' • clique para aplicar';}
+   if(result.saved&&result.done){name.textContent=result.failed?'Aplicar tradução parcial':'Aplicar tradução';button.onclick=()=>location.reload();button.disabled=false;status.textContent+=result.failed?' • clique para aplicar':' • aplique ou baixe o catálogo em português';}
    else {button.disabled=false;}
   }catch(e){status.textContent='Não foi possível iniciar o tradutor. Atualize o Chrome ou use a tradução de página do navegador.';button.disabled=false;}
   finally{translator?.destroy?.();}

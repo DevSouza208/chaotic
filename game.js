@@ -3,7 +3,7 @@ import {createTeamBattle} from './teams.js?v=82';
 import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor,catalogReady,importedCatalog} from './equipment.js?v=78';
 import {buildDeck} from './deck-builder.js?v=37';
 import {startCardImages} from './card-images.js?v=42';
-import {localizedTerm,localizedText,setupLocalization,initProvidedTranslations} from './localization-pt.js?v=86';
+import {localizedTerm,localizedText,setupLocalization,initProvidedTranslations} from './localization-pt.js?v=90';
 initProvidedTranslations();
 const creatures=importedCatalog?.creatures??[],attacks=importedCatalog?.attacks??{};
 const $=id=>document.getElementById(id);
