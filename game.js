@@ -18,7 +18,7 @@ import {creatures36,attacks36} from './expansion36.js?v=36';
 import {creatures37,attacks37} from './expansion37.js?v=37';
 import {creatures38,attacks38} from './expansion38.js?v=38';
 import {buildDeck} from './deck-builder.js?v=37';
-import {startCardImages} from './card-images.js?v=41';
+import {startCardImages} from './card-images.js?v=42';
 const loaded=loadCatalog();
 const builtInCreatures=[...originalCreatures,...expansionCreatures,...creatures32,...creatures33,...creatures34,...creatures35,...creatures36,...creatures37,...creatures38];
 const creatures=importedCatalog?importedCatalog.creatures:[...builtInCreatures,...loaded.creatures.filter(c=>!builtInCreatures.some(x=>x.id===c.id))],attacks=importedCatalog?importedCatalog.attacks:{...originalAttacks,...expansionAttacks,...attacks32,...attacks33,...attacks34,...attacks35,...attacks36,...attacks37,...attacks38,...loaded.attacks};

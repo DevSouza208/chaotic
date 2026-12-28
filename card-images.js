@@ -75,13 +75,35 @@ export function startCardImages(root=document){
    if(host.dataset.imageAttempt===id&&host.querySelector(':scope > img.card-remote-image'))continue;
    host.dataset.imageAttempt=id;
    host.querySelector(':scope > img.card-remote-image')?.remove();
-   const img=root.createElement('img');img.className='card-remote-image';img.alt='';img.loading='lazy';img.decoding='async';
+   const img=root.createElement('img');img.className='card-remote-image';img.alt='';img.loading='eager';img.decoding='async';
    img.onload=()=>{if(host.dataset.cardImage===id)host.classList.add('has-card-image')};
    img.onerror=()=>img.remove();img.src=src;host.prepend(img);
   }
  }
  function queue(){if(!queued){queued=true;queueMicrotask(scan)}}
  function refresh(){scan();queue()}
+ let preloadToken=0;
+ function preloadImages(map){
+  const urls=[...new Set(map.values())];
+  if(!urls.length||typeof Image==='undefined')return;
+  const token=++preloadToken;
+  let index=0,done=0;
+  const status=()=>root.querySelector('.card-image-import-status');
+  const worker=()=>{
+   if(token!==preloadToken)return;
+   if(index>=urls.length){
+    const el=status();if(el&&loadImportedCatalog(storage))el.textContent=loadImportedCatalog(storage).total+' carta(s) importada(s) • imagens prontas';
+    return;
+   }
+   const img=new Image();
+   img.decoding='async';
+   img.onload=img.onerror=()=>{done++;const el=status();if(el&&done%50===0)el.textContent='Carregando imagens em segundo plano: '+done+'/'+urls.length;worker()};
+   img.src=urls[index++];
+  };
+  const start=()=>{for(let i=0;i<8;i++)worker()};
+  if(typeof requestIdleCallback==='function')requestIdleCallback(start,{timeout:1500});
+  else setTimeout(start,300);
+ }
  function buildImportTool(){
   const menu=root.querySelector('.hero-menu');
   if(!menu||root.getElementById('cardImageImport'))return;
@@ -115,7 +137,7 @@ export function startCardImages(root=document){
     const parsed=parseImageMap(value);
     if(catalog)for(const [id,url] of Object.entries(catalog.images))parsed.set(id,url);
     if(!catalog&&!parsed.size){status.textContent='JSON sem cartas ou imagens válidas.';return}
-    imported=parsed;saveImported(storage,imported);updateStatus();refresh();
+    imported=parsed;saveImported(storage,imported);updateStatus();refresh();preloadImages(imported);
     if(catalog){status.textContent=catalog.total+' carta(s) importada(s). Recarregando...';setTimeout(()=>location.reload(),600)}
    }catch{status.textContent='Não consegui ler esse JSON.'}
   };
@@ -132,6 +154,7 @@ export function startCardImages(root=document){
   updateStatus();
  }
  buildImportTool();
+ preloadImages(imported);
  fetchImageManifest().then(available=>{
   ids=available;refresh();
  });
