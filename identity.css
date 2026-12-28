@@ -938,3 +938,65 @@ body[data-screen=select] header #backHome{
  #selectScreen .prep-field #fieldSlots:has(>button:nth-child(5)):not(:has(>button:nth-child(6)))>button:nth-child(4){grid-column:span 2}
  #selectScreen .prep-field #fieldSlots:not([hidden])>button:nth-child(odd):last-child:not(:only-child){grid-column:2/span 2}
 }
+
+/* Full-focus card inspector: the entire left pane is reserved for artwork. */
+#cardDetail{
+ width:min(1100px,96vw);height:min(780px,93dvh);max-width:none;max-height:none;
+ padding:clamp(10px,1.5vw,20px);margin:auto;
+ background:#11161d;border:1px solid #3d414b;border-radius:12px;box-shadow:0 28px 100px #000b;overflow:hidden
+}
+#cardDetail[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
+#cardDetail::backdrop{background:#030509c9;backdrop-filter:blur(3px)}
+#cardDetail .card-detail-header{display:flex;justify-content:flex-end;align-items:center;border-bottom:1px solid #2d333c;padding-bottom:8px}
+#cardDetail #closeCardDetail{background:#1d232b;border-color:#424953;padding:6px 12px;font-size:13px;min-height:32px}
+#cardDetail #cardDetailBody{
+ margin:0;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:clamp(12px,2.5vw,34px);align-items:stretch;overflow:hidden
+}
+#cardDetail .card-detail-stage{
+ display:grid;place-items:center;container-type:size;min-width:0;min-height:0;
+ border:1px solid #272d35;border-radius:8px;background:radial-gradient(ellipse at center,#252d38,#0b0e13 74%);
+ overflow:hidden;padding:10px
+}
+#cardDetail .card-detail-art{
+ position:relative;display:grid;place-items:center;width:min(100cqw,calc(100cqh*63/88));
+ height:auto;max-height:none;aspect-ratio:63/88;background:transparent;border:0;border-radius:5px;overflow:hidden;
+ filter:drop-shadow(0 10px 18px #0008)
+}
+#cardDetail .card-detail-art.landscape{width:min(100cqw,calc(100cqh*88/63));aspect-ratio:88/63}
+#cardDetail .card-detail-art .card-image-icon.has-card-image{position:absolute;inset:0;width:100%;height:100%;min-height:0;display:block}
+#cardDetail .card-detail-art .card-image-icon.has-card-image img{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain
+}
+#cardDetail .card-detail-art.landscape .card-image-icon.has-card-image img{
+ inset:auto;left:50%;top:50%;width:71.590909%;height:auto;transform:translate(-50%,-50%) rotate(90deg)
+}
+#cardDetail .card-detail-info{
+ display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0;overflow-y:auto;
+ padding:5px 12px 12px 0;scrollbar-width:thin
+}
+#cardDetail .card-detail-info h2{font-size:clamp(22px,2.7vw,38px);font-weight:800;letter-spacing:-.035em;line-height:1.1;color:#f5f6f8;overflow-wrap:anywhere}
+#cardDetail .card-detail-tabs{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #303641}
+#cardDetail .card-detail-tabs button{font-size:12px;padding:7px 12px;background:#1b2028;border:1px solid #353d48;border-radius:5px}
+#cardDetail .card-detail-tabs button[aria-pressed=true]{color:#f0d688;background:#30291c;border-color:#968153}
+#cardDetail .card-detail-rows{display:flex;flex-direction:column;gap:0}
+#cardDetail .card-detail-info p{
+ display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:12px;
+ border-bottom:1px solid #303641;padding:10px 0;font-size:clamp(12px,1.2vw,16px);line-height:1.5;overflow-wrap:anywhere
+}
+#cardDetail .card-detail-info p strong{color:#aab4c1;font-weight:650}
+#cardDetail .card-detail-info p span{color:#f0f2f5;font-weight:550}
+#cardDetail .card-detail-info p.detail-long{grid-template-columns:1fr;gap:5px}
+#cardDetail .card-detail-info p.detail-long strong{color:var(--gold)}
+#cardDetail .card-detail-info p.detail-long span{font-weight:400;white-space:pre-line}
+@media(max-width:650px){
+ #cardDetail{width:97vw;height:90dvh;padding:8px;border-radius:8px}
+ #cardDetail[open]{gap:6px}
+ #cardDetail #cardDetailBody{grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:7px}
+ #cardDetail .card-detail-stage{padding:4px}
+ #cardDetail .card-detail-info{gap:8px;padding:2px 4px 6px 0}
+ #cardDetail .card-detail-info h2{font-size:clamp(16px,4.5vw,24px)}
+ #cardDetail .card-detail-info p{grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:5px;padding:6px 0;font-size:11px}
+ #cardDetail .card-detail-tabs{gap:3px;padding-bottom:5px}
+ #cardDetail .card-detail-tabs button{font-size:10px;padding:4px 5px}
+}
