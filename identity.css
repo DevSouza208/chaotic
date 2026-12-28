@@ -799,3 +799,23 @@ body[data-screen=battle] header #leave{display:inline-flex;align-items:center;ju
  body[data-screen=battle] header .hud-right small{display:none}
  header #leave{font-size:10px;padding:4px 5px}
 }
+
+/* Seven-sided Mugic charge rings — simple original HUD geometry. */
+.mugic-heptagon{
+ display:inline-block;flex:none;width:clamp(15px,1.6vw,23px);aspect-ratio:1;
+ background:linear-gradient(140deg,#cdf6ff 0%,#71d7ff 30%,#438af5 62%,#3263c5 100%);
+ clip-path:polygon(evenodd,50% 0%,89% 19%,99% 61%,72% 96%,28% 96%,1% 61%,11% 19%,50% 0%,50% 25%,30% 35%,23% 57%,39% 75%,61% 75%,77% 57%,70% 35%,50% 25%);
+ vertical-align:middle;
+}
+.mugic-heptagon.spent{background:linear-gradient(145deg,#333d54,#222b3b);opacity:.85}
+.mugic-counters{display:inline-flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px;min-width:0;max-width:65%;color:#a7b6c6}
+.mugic-counter-label,.mugic-counter-overflow{font-size:10px;font-weight:750;white-space:nowrap}
+.mugic-counter-icons{display:inline-flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px;min-width:0;filter:drop-shadow(0 0 3px #4d8fe538)}
+.card-image-icon.has-card-image>.mugic-heptagon{display:none}
+.card-image-icon>.mugic-heptagon{width:clamp(22px,4vw,44px)}
+#prepTabs button>.mugic-heptagon{width:22px;max-width:80%}
+#battleScreen #mugicBar .mugic-cost{display:flex;align-items:center;gap:3px;color:#a8dfff;background:#16283a;border-color:#335f87}
+#battleScreen #mugicBar .mugic-cost>.mugic-heptagon{width:12px}
+#battleScreen #mugicBar .mugic-card:disabled .mugic-heptagon{background:#394154;opacity:.8}
+#battleScreen #mugicBar .mugic-card:disabled .mugic-cost{color:#8792a2;background:#252832;border-color:#414553}
+@media(max-width:480px){.mugic-counter-label{display:none}.mugic-counters{gap:2px;max-width:55%}.mugic-counter-icons{gap:2px}.mugic-counter-icons>.mugic-heptagon{width:12px}}
