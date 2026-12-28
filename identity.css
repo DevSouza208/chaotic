@@ -364,3 +364,10 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 .attack-card strong{padding-top:22px}
 .grid#fighters article .portrait{align-self:stretch}
 #fighters .portrait .card-image-icon.has-card-image img{height:100%;max-height:320px}
+
+/* Carta no formato dela, sem corte nem faixa preta */
+.attack-slot{flex:0 0 clamp(148px,16vw,205px)}
+.attack-card{aspect-ratio:63/88;height:auto;flex:none;width:100%}
+.attack-card .attack-symbol.has-card-image img{object-fit:contain}
+.grid#fighters article{grid-template-columns:minmax(110px,160px) 1fr}
+#fighters .portrait .card-image-icon.has-card-image img{height:auto;max-height:100%;width:100%;object-fit:contain}
