@@ -1,4 +1,4 @@
-const CACHE='perim-online-v52';
+const CACHE='perim-online-v53';
 const SHELL=['./','./index.html','./manifest.webmanifest','./favicon.svg','./arena.css','./identity.css','./game.js','./card-images.js','./imported-catalog.js','./catalog.js','./engine.js','./equipment.js','./rule-spec.js','./teams.js','./card-id.js'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));

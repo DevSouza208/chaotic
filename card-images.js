@@ -5,7 +5,7 @@
 //    localStorage; nothing is uploaded or shared by the game.
 export const ART_BASE='https://rqviicxuxgibpktobkve.supabase.co/storage/v1/object/public/chaotic%20cards/game-art/';
 export const MANIFEST_URL=ART_BASE+'manifest.json';
-import {loadImportedCatalog,saveImportedCatalog,clearImportedCatalog} from './imported-catalog.js?v=110';
+import {loadImportedCatalog,saveImportedCatalog,clearImportedCatalog} from './imported-catalog.js?v=111';
 export const IMPORT_STORAGE_KEY='perim-card-images-v1';
 const VALID_ID=/^p[0-9]{2,4}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 import {cardId,numericCardId} from './card-id.js?v=110';

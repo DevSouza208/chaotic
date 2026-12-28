@@ -6,7 +6,7 @@ const boolStates=new Set([...states,'fear']);
 const passives=new Set(['energy','charges','barrier','damage','reduction','regeneration','retaliation','guardReduction','magicDiscount','barrierPierce','fearImmune','corrosionImmune','ruptureImmune','fatigueImmune','recoveryImmune','sealImmune']);
 const fieldRules=new Set(['entryCharge','entryFear','entryCleanse','entryPurge','entryBarrier','entryCorrosion','entryRupture','entryFatigue','entryRecovery','entrySeal','magicCost','regeneration','hazard','damage','reduction','guardReduction','retaliation','barrierPierce']);
 const statuses=new Set(['corrosion','rupture','fatigue','recovery','seal']);
-const effects=new Set(['damage','heal','charge','fear','cleanse','purge','barrier','shatter','corrosion','rupture','fatigue','recovery','seal','dispelRecovery','boost','magicLock','modifyDiscipline','temporaryStat','dispelStatBuffs','transferCharge','cooldownReduce','lifesteal','revealGear','shuffleDecks']);
+const effects=new Set(['damage','heal','charge','fear','cleanse','purge','barrier','shatter','corrosion','rupture','fatigue','recovery','seal','dispelRecovery','boost','magicLock','modifyDiscipline','temporaryStat','grantElement','suppressElement','dispelStatBuffs','transferCharge','cooldownReduce','lifesteal','revealGear','shuffleDecks']);
 const noValue=new Set(['dispelStatBuffs','cleanse','purge','shatter','dispelRecovery','revealGear','shuffleDecks']);
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const number=(x,min=-1000,max=1000)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
@@ -38,6 +38,7 @@ function requirements(x){
  return false;
 }
 function effect(x,category){
+ if(object(x)&&['grantElement','suppressElement'].includes(x.type))return keys(x,['type','target','element','duration','condition'])&&['self','enemy'].includes(x.target)&&elements.has(x.element)&&Number.isInteger(x.duration)&&number(x.duration,1,30)&&(!('condition' in x)||condition(x.condition));
  if(!object(x)||!effects.has(x.type)||!keys(x,['type','target','value','duration','stat','condition'])||!['self','enemy'].includes(x.target)||('condition' in x&&!condition(x.condition)))return false;
  // Attack damage is additive in damageFor and can only target the opponent.
  if(x.type==='damage'&&category==='attack'&&x.target!=='enemy')return false;

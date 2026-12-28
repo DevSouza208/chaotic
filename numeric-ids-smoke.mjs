@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {cardId,indexCards} from './card-id.js?v=110';
-import {parseImportedCatalog} from './imported-catalog.js?v=110';
-import {parseImageMap,manifestIds,cardImageUrl,ART_BASE} from './card-images.js?v=110';
+import {parseImportedCatalog} from './imported-catalog.js?v=111';
+import {parseImageMap,manifestIds,cardImageUrl,ART_BASE} from './card-images.js?v=111';
 const card=(id,categoria,dados,ruleSpec)=>({id,categoria,nome_pt:'Teste '+id,dados,ruleSpec});
 const unit={energy:50,courage:40,power:40,wisdom:40,speed:40,mugic:1,elements:'Fire'};
 const list=[card(865,'creatures',unit),card(1,'creatures',unit),card(2,'attacks',{base:5},{version:1,conditions:[['field',4],['gear',3]],effects:[{type:'damage',target:'enemy',value:1,condition:{type:'field',value:4}}]}),card(3,'battlegear',{}),card(4,'locations',{}),card(5,'mugic',{cost:0},{version:1,effects:[{type:'heal',target:'self',value:2}]})];
@@ -13,7 +13,7 @@ assert.deepEqual([...manifestIds({version:1,ids:[1,'865',866,'bad id']})],['1','
 assert.equal(cardImageUrl(1,new Set(['1'])),ART_BASE+'1.webp');
 assert.equal(parseImageMap({cartas:[{id:865,imagem:'https://example.com/x.webp'}]}).get('865'),'https://example.com/x.webp');
 globalThis.localStorage={getItem:k=>k==='perim-imported-catalog-v1'?JSON.stringify({cartas:list}):null};
-const {importedCatalog}=await import('./equipment.js?v=110');const e=await import('./engine.js?v=110');
+const {importedCatalog}=await import('./equipment.js?v=111');const e=await import('./engine.js?v=111');
 const a=e.fighter(importedCatalog.creatures[0],3,5),b=e.fighter(importedCatalog.creatures[1],'none',null),s=e.createBattle(a,b,4);
 s.combatSide=0;s.deckLists={player:[2],enemy:[2]};
 e.initDecks(s,importedCatalog.attacks);assert.equal(e.enterArena(s,4),true);

@@ -1,4 +1,4 @@
-# Motor de regras declarativas — alpha 0.0.110
+# Motor de regras declarativas — alpha 0.0.111
 
 O catálogo importado continua sendo os dados fornecidos localmente por cada jogador. Nenhuma descrição é interpretada automaticamente como código: regras para cartas próprias devem ser definidas explicitamente e revistas individualmente.
 
@@ -56,3 +56,13 @@ Os modificadores acumulam e expiram individualmente. A ação que aplica o efeit
 ## IDs de cartas
 
 O catálogo aceita IDs de 1 a 865 como inteiros ou strings. O motor usa chaves de texto canônicas para compatibilidade com objetos JSON e baralhos. IDs anteriores alfanuméricos continuam válidos. O importador não renumera cartas antigas automaticamente. Seleção de criaturas e equipes online usam o ID real em vez da posição no catálogo.
+
+## Alterações temporárias de elementos
+
+Efeitos autorais `grantElement` e `suppressElement` adicionam ou suprimem um elemento durante ações do alvo. Exemplo fictício:
+
+```json
+{"version":1,"effects":[{"type":"grantElement","target":"self","element":"agua","duration":2}]}
+```
+
+O efeito mais recente ativo ganha prioridade para o mesmo elemento. Quando expira, o elemento anterior volta a valer. O conjunto efetivo é usado em requisitos, bônus de dano e atributos da arena. A limpeza remove supressões, mantendo adições. O conjunto-base não muda. Duração em ações concluídas pelo alvo, sem contar a ação que aplica o efeito ao próprio usuário. Não é uma transcrição individual de cartas de referência.
