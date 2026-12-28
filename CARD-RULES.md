@@ -69,3 +69,13 @@ Teste: node expansion32-smoke.mjs valida as 40 cartas individualmente, interaç�
 Integra o lote de 20 cartas de expansion33.js e 80 cartas de expansion34.js, usando os estados e efeitos existentes. São 20 novas entradas por categoria: criaturas com passivas, ataques com requisitos, equipamentos, magias e localizações. Os IDs permanecem estáveis e compatíveis com o carregador de artes autorais. As cartas estão disponíveis na preparação, no combate, na montagem rápida e no computador adversário; a versão do catálogo online foi atualizada para 34.
 
 Total padrão: 71 criaturas, 91 ataques, 67 equipamentos, 65 magias e 63 localizações = 357 cartas jogáveis (exclui Nenhum). Testes expansion33-smoke.mjs e expansion34-smoke.mjs validam as 100 novas entradas; a segunda suíte executa também 80 duelos mistos. São valores provisórios, sem artes oficiais associadas e ainda sem rodada multiplayer real.
+
+## Etapa 9 — economia e contra-ataque (0.0.35)
+
+100 cartas autorais em expansion35.js, 20 de cada categoria. Novos efeitos:
+- Drenagem de energia: cura uma fração da energia efetivamente perdida pelo alvo, depois de reduções/barreiras, limitada à energia máxima. Ataques sem perda real não curam, e excesso de dano não gera cura.
+- Retaliação: dano de reação não letal ao atacante quando um ataque retira energia e o defensor sobrevive; não ativa em dano mágico ou ataque completamente absorvido. Condições são avaliadas antes do ataque.
+- Economia de Mugic: redução de custo por passivas, acumulável com campo, com custo mínimo de uma carga.
+- Transferência de cargas: movimento atômico de uma carga do rival vivo para o usuário. Ataques podem exigir e gastar cargas próprias.
+
+O bot considera cura por drenagem e retaliação ao selecionar ataques. A versão do catálogo online foi atualizada para 35. Total: 91 criaturas, 111 ataques, 87 equipamentos, 85 magias, 83 localizações = 457 cartas jogáveis. Teste expansion35-smoke.mjs valida cada nova carta, interações de borda e 100 duelos mistos. Balanceamento provisório e multiplayer real ainda não retestado.
