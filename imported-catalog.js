@@ -1,6 +1,7 @@
 // Optional catalog imported by the player on their own device.
 // The game ships without this data; importing stores it only in
 // localStorage and never uploads or shares it.
+import {importRuleSpec} from './rule-spec.js?v=96';
 export const CATALOG_STORAGE_KEY='perim-imported-catalog-v1';
 const SAFE_ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 const ELEMENTS={fire:'fogo',air:'ar',earth:'terra',water:'agua',fogo:'fogo',ar:'ar',terra:'terra',agua:'agua','água':'agua'};
@@ -23,28 +24,26 @@ export function parseImportedCatalog(value){
   const data=entry.dados&&typeof entry.dados==='object'?entry.dados:entry.data&&typeof entry.data==='object'?entry.data:entry;
   const name=text(entry.nome_pt)||text(entry.nome_en)||text(entry.name)||text(data.name)||id;
   const ability=text(data.ability);
+  const rule=importRuleSpec(category,entry.ruleSpec??data.ruleSpec,Boolean(ability||text(data.brainwashed)||(category==='arena'&&text(data.initiative))));
+  const state={ruleState:rule.ruleState,...(rule.ruleError?{ruleError:rule.ruleError}:{})};
   const image=text(entry.imagem??entry.image??entry.url);
   if(/^https?:\/\//.test(image))images[id]=image;
   if(category==='creatures'){
    const tribe=text(data.tribe)||'Tribeless';
-   creatures.push({id,name,tribe,icon:TRIBE_ICONS[tribe]||'◆',energy:Math.max(1,num(data.energy,50)),elements:elementsOf(data.elements),courage:num(data.courage),power:num(data.power),wisdom:num(data.wisdom),speed:num(data.speed),mugicCounters:num(data.mugic),attacks:[],ability:ability?{name:'Habilidade',description:ability}:null});
+   creatures.push({id,name,tribe,icon:TRIBE_ICONS[tribe]||'◆',energy:Math.max(1,num(data.energy,50)),elements:elementsOf(data.elements),courage:num(data.courage),power:num(data.power),wisdom:num(data.wisdom),speed:num(data.speed),mugicCounters:num(data.mugic),attacks:[],ability:ability?{name:'Habilidade',description:ability}:null,...state,...rule.ruleData});
   }else if(category==='attacks'){
    const elementalDamage={};
    for(const [key,element] of [['fire','fogo'],['air','ar'],['earth','terra'],['water','agua']]){
     const amount=num(data[key]);if(amount)elementalDamage[element]=amount;
    }
-   attacks[id]={name,buildPoints:num(data.bp??data.buildPoints),damage:num(data.base??data.damage),elementalDamage,effects:[],conditions:[],description:ability||('Dano base '+num(data.base??data.damage))};
+   attacks[id]={name,buildPoints:num(data.bp??data.buildPoints),damage:num(data.base??data.damage),elementalDamage,effects:[],conditions:[],description:ability||('Dano base '+num(data.base??data.damage)),...state,...rule.ruleData};
   }else if(category==='gear'){
-   gear[id]={name,icon:'⚔',description:ability||'Equipamento'};
+   gear[id]={name,icon:'⚔',description:ability||'Equipamento',...state,...rule.ruleData};
   }else if(category==='mugic'){
-   const card={name,icon:'♫',cost:Math.max(0,num(data.cost,1)),description:ability||'Mugic'};
-   const damage=ability.match(/deal\s+(\d+)\s+damage/i);
-   const heal=ability.match(/gain\s+(\d+)\s+energy/i);
-   if(damage)card.damage=Number(damage[1]);
-   if(heal)card.heal=Number(heal[1]);
+   const card={name,icon:'♫',cost:Math.max(0,num(data.cost,1)),description:ability||'Mugic',...state,...rule.ruleData};
    mugic[id]=card;
   }else if(category==='arena'){
-   arena[id]={name,icon:'▤',description:[text(data.initiative)?'Iniciativa: '+text(data.initiative):'',ability].filter(Boolean).join(' • ')||'Localização'};
+   arena[id]={name,icon:'▤',description:[text(data.initiative)?'Iniciativa: '+text(data.initiative):'',ability].filter(Boolean).join(' • ')||'Localização',...state,...rule.ruleData};
   }
  }
  if(!creatures.length||!Object.keys(attacks).length)return null;

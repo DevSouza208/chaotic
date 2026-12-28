@@ -1,0 +1,32 @@
+# Motor de regras declarativas — alpha 0.0.96
+
+O catálogo importado continua sendo os dados fornecidos localmente por cada jogador. Nenhuma descrição é interpretada automaticamente como código: regras para cartas próprias devem ser definidas explicitamente e revistas individualmente.
+
+Cada carta pode conter `ruleSpec` (no objeto da carta ou em `dados`). Versão 1. Exemplos genéricos de cartas fictícias:
+
+```json
+{
+  "version": 1,
+  "effects": [
+    {"type": "damage", "target": "enemy", "value": 5,
+     "condition": {"type": "check", "stat": "courage", "value": 40}},
+    {"type": "charge", "target": "self", "value": 1}
+  ]
+}
+```
+
+Acima: ataque com dano adicional condicional e uma carga ao jogador. Em feitiços próprios, efeitos de cura e dano direto usam o mesmo formato, com alvos explícitos. Ataques só podem usar dano adicional contra o adversário; cura, cargas e estados podem especificar o alvo.
+
+- Criatura: `passives`.
+- Ataque: `conditions` (pares de requisito e valor), `effects`, `cooldown`.
+- Magia: `conditions`, `effects` obrigatórios.
+- Equipamento: `stats`, `energy`, `charges`, `damage`, `reduction`, `firstHitReduction`, `resistance`, `elementBonus`, `passives`.
+- Localização: `stats`, `bonus`, `rules` de entrada/combate.
+
+O validador em rule-spec.js é a lista autorizada de condições, efeitos, tipos de dados e parâmetros; campos desconhecidos invalidam o objeto inteiro, evitando a execução parcial silenciosa.
+
+Estados de auditoria: regra estruturada (ainda requer verificação semântica e testes individuais), efeito pendente, formato não suportado e sem descrição no arquivo. Ataques sem regra estruturada mantêm somente os dados básicos no modo de protótipo; magias pendentes não gastam cargas nem produzem efeitos presumidos.
+
+Atributos iniciais, custos e contadores são importados dos dados. O motor permite custo zero quando o catálogo o declara.
+
+Teste: `node rule-spec-smoke.mjs` (fixture fictícia, sem conteúdo externo).
