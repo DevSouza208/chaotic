@@ -5,6 +5,7 @@
 //    localStorage; nothing is uploaded or shared by the game.
 export const ART_BASE='https://rqviicxuxgibpktobkve.supabase.co/storage/v1/object/public/chaotic%20cards/game-art/';
 export const MANIFEST_URL=ART_BASE+'manifest.json';
+import {loadImportedCatalog,saveImportedCatalog,clearImportedCatalog} from './imported-catalog.js?v=40';
 export const IMPORT_STORAGE_KEY='perim-card-images-v1';
 const VALID_ID=/^p[0-9]{2,4}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SAFE_ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
@@ -89,7 +90,7 @@ export function startCardImages(root=document){
   const button=root.createElement('button');
   button.id='cardImageImport';button.type='button';
   const label=root.createElement('span');label.className='menu-symbol';label.setAttribute('aria-hidden','true');label.textContent='▦';
-  const strong=root.createElement('strong');strong.textContent='Imagens das cartas';
+  const strong=root.createElement('strong');strong.textContent='Cartas e imagens (JSON)';
   const arrow=root.createElement('span');arrow.className='menu-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
   button.append(label,strong,arrow);
   const input=root.createElement('input');
@@ -98,25 +99,33 @@ export function startCardImages(root=document){
   const status=root.createElement('small');
   status.className='card-image-import-status';status.setAttribute('aria-live','polite');
   const clear=root.createElement('button');
-  clear.type='button';clear.className='card-image-import-clear';clear.textContent='Remover imagens importadas';
+  clear.type='button';clear.className='card-image-import-clear';clear.textContent='Remover catálogo e imagens importados';
   function updateStatus(){
-   status.textContent=imported.size?imported.size+' imagem(ns) ligada(s) neste aparelho':'Nenhuma imagem importada';
-   clear.hidden=!imported.size;
+   const catalog=loadImportedCatalog(storage);
+   status.textContent=catalog?catalog.total+' carta(s) do catálogo importado neste aparelho':imported.size?imported.size+' imagem(ns) ligada(s) neste aparelho':'Nenhum catálogo importado';
+   clear.hidden=!imported.size&&!catalog;
   }
   button.onclick=()=>input.click();
   input.onchange=async()=>{
    const file=input.files?.[0];input.value='';
    if(!file)return;
    try{
-    const parsed=parseImageMap(JSON.parse(await file.text()));
-    if(!parsed.size){status.textContent='JSON sem imagens válidas. Use {"id-da-carta":"https://..."}';return}
+    const value=JSON.parse(await file.text());
+    const catalog=saveImportedCatalog(value,storage);
+    const parsed=parseImageMap(value);
+    if(catalog)for(const [id,url] of Object.entries(catalog.images))parsed.set(id,url);
+    if(!catalog&&!parsed.size){status.textContent='JSON sem cartas ou imagens válidas.';return}
     imported=parsed;saveImported(storage,imported);updateStatus();refresh();
+    if(catalog){status.textContent=catalog.total+' carta(s) importada(s). Recarregando...';setTimeout(()=>location.reload(),600)}
    }catch{status.textContent='Não consegui ler esse JSON.'}
   };
   clear.onclick=()=>{
+   const hadCatalog=!!loadImportedCatalog(storage);
    imported=new Map();
    try{storage?.removeItem(IMPORT_STORAGE_KEY)}catch{}
+   clearImportedCatalog(storage);
    updateStatus();refresh();
+   if(hadCatalog)setTimeout(()=>location.reload(),300);
   };
   wrap.append(button,input,status,clear);
   menu.append(wrap);

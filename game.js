@@ -1,6 +1,11 @@
 import {roomRequest,roomCode} from './online.js?v=20';
 import {createTeamBattle} from './teams.js?v=38';
-import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor} from './equipment.js?v=38';
+import {gearCatalog as builtInGear,mugicCatalog as builtInMugic,arenaCatalog as builtInArena,mugicFor} from './equipment.js?v=40';
+import {loadImportedCatalog} from './imported-catalog.js?v=40';
+const importedCatalog=loadImportedCatalog();
+const gearCatalog=importedCatalog?{none:builtInGear.none,...importedCatalog.gear}:builtInGear;
+const mugicCatalog=importedCatalog?{heal:builtInMugic.heal,...importedCatalog.mugic}:builtInMugic;
+const arenaCatalog=importedCatalog&&Object.keys(importedCatalog.arena).length?importedCatalog.arena:builtInArena;
 import {loadCatalog} from './catalog.js';
 import {originalAttacks,originalAttackIds} from './original-attacks.js?v=26';
 import {originalCreatures} from './original-creatures.js?v=27';
@@ -13,12 +18,12 @@ import {creatures36,attacks36} from './expansion36.js?v=36';
 import {creatures37,attacks37} from './expansion37.js?v=37';
 import {creatures38,attacks38} from './expansion38.js?v=38';
 import {buildDeck} from './deck-builder.js?v=37';
-import {startCardImages} from './card-images.js?v=39';
+import {startCardImages} from './card-images.js?v=40';
 const loaded=loadCatalog();
 const builtInCreatures=[...originalCreatures,...expansionCreatures,...creatures32,...creatures33,...creatures34,...creatures35,...creatures36,...creatures37,...creatures38];
-const creatures=[...builtInCreatures,...loaded.creatures.filter(c=>!builtInCreatures.some(x=>x.id===c.id))],attacks={...originalAttacks,...expansionAttacks,...attacks32,...attacks33,...attacks34,...attacks35,...attacks36,...attacks37,...attacks38,...loaded.attacks};
+const creatures=importedCatalog?importedCatalog.creatures:[...builtInCreatures,...loaded.creatures.filter(c=>!builtInCreatures.some(x=>x.id===c.id))],attacks=importedCatalog?importedCatalog.attacks:{...originalAttacks,...expansionAttacks,...attacks32,...attacks33,...attacks34,...attacks35,...attacks36,...attacks37,...attacks38,...loaded.attacks};
 const $=id=>document.getElementById(id);
-import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=38';
+import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=40';
 let net=null,onlineConfig=false;
 let state,chosenFields=[],pool=[],rolling=false,fieldBag=[],lastField=null,botTimer=null;
 function allowed(a,f,id){return !blockers(a,f,state.enemy,state,id).length}
@@ -104,7 +109,7 @@ $('configBack').onclick=()=>net?leaveOnline():screen(onlineConfig?'online':'home
 
 
 // Private rooms: host resolves the game, guest submits versioned commands.
-function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return '38-'+(h>>>0).toString(16)}
+function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return '40-'+(h>>>0).toString(16)}
 function mySide(){return net&&!net.host?1:0}
 function notice(msg){$('onlineNotice').hidden=!msg;$('onlineNotice').textContent=msg||''}
 function onlineStatus(msg){$('onlineStatus').textContent=msg}
