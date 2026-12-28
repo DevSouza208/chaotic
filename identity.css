@@ -309,3 +309,10 @@ small{color:var(--muted)}
 .card-detail-info p strong{color:var(--gold)}
 .card-detail-info .primary{margin-top:6px;min-height:44px}
 @media(max-width:650px){#cardDetailBody{grid-template-columns:1fr}.card-detail-art{max-height:52dvh}.card-detail-info p{grid-template-columns:96px 1fr}}
+
+/* Logo minimalista Perim Online */
+.perim-logo{color:#f5f6f7;flex:none}
+.brand .perim-logo{width:44px;height:27px}
+.hero-logo{display:flex;flex-direction:column;align-items:center;gap:10px}
+.hero-logo .perim-logo{width:min(300px,62vw);height:auto}
+.hero-logo .game-wordmark{letter-spacing:.18em;text-transform:uppercase}
