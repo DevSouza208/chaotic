@@ -93,7 +93,7 @@ document.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){e.preven
 function creatureDetail(f){const index=creatures.findIndex(c=>String(c.id)===String(f?.id));if(index>=0)openCardDetail('creature',String(index))}
 function clearCardDrag(){
  if(activeCardDrag)activeCardDrag.el.classList.remove('card-dragging');
- activeCardDrag=null;
+ activeCardDrag=null;document.body.classList.remove('holding-card');
  document.querySelectorAll('.card-drop-ready,.card-drop-hover').forEach(el=>el.classList.remove('card-drop-ready','card-drop-hover'));
 }
 function updatePrep(){selected=null;formation();library()}
@@ -159,7 +159,7 @@ function resolveCardDrop(item,node){
  return null;
 }
 function startCardDrag(el,item){
- clearCardDrag();activeCardDrag={el,item};el.classList.add('card-dragging');
+ clearCardDrag();activeCardDrag={el,item};el.classList.add('card-dragging');document.body.classList.add('holding-card');
  document.querySelectorAll('.prep-library,.formation-stack[data-slot],#mugicSlots [data-slot],#fieldSlots [data-slot],#deckCards,#deckCards [data-deck-id],.strategy-cell[data-cell],#fighters article,#discardCount').forEach(node=>{
   if(!node.closest('[hidden]'))resolveCardDrop(item,node)?.el.classList.add('card-drop-ready');
  });
@@ -190,7 +190,7 @@ function bindCard(el,item,inspect,draggable=true){
  el.draggable=Boolean(draggable&&item);
  if(!el.draggable)return;
  el.dataset.cardDraggable='true';
- el.ondragstart=e=>{if(!e.dataTransfer){e.preventDefault();return}startCardDrag(el,item);e.dataTransfer.setData('text/plain',JSON.stringify(item));e.dataTransfer.effectAllowed='copyMove'};
+ el.ondragstart=e=>{if(!e.dataTransfer){e.preventDefault();return}startCardDrag(el,item);e.dataTransfer.setData('text/plain',JSON.stringify(item));e.dataTransfer.effectAllowed='copyMove';const ghost=el.cloneNode(true);ghost.removeAttribute('id');ghost.classList.remove('card-dragging');ghost.classList.add('drag-ghost','native-card-ghost');const img=el.querySelector('img');if(img){const art=img.cloneNode(true);ghost.replaceChildren(art);ghost.classList.add('drag-art-only')}const w=Math.min(150,Math.max(85,el.offsetWidth));ghost.style.width=w+'px';ghost.style.height=(w*88/63)+'px';document.body.append(ghost);e.dataTransfer.setDragImage(ghost,Math.round(w*.5),Math.round(w*.22));requestAnimationFrame(()=>ghost.remove())};
  el.ondragend=()=>{if(activeCardDrag)clearCardDrag();suppressClickUntil=Date.now()+280};
  touchDrag(el,item);
 }
