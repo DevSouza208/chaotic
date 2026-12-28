@@ -92,7 +92,7 @@ for(let i=0;i<40;i++){
   assert(playHuman(s,side,pick(options),attacks));assertValid(f,t);
  }
 }
-const totals={creatures:creatures.length+originalCreatures.length+C.length,attacks:Object.keys(attacks).length,equipment:Object.keys(gearCatalog).filter(k=>!/^p(32|33|34|35|36)-/.test(k)).length-1,magic:Object.keys(mugicCatalog).filter(k=>!/^p(32|33|34|35|36)-/.test(k)).length,locations:Object.keys(arenaCatalog).filter(k=>!/^p(32|33|34|35|36)-/.test(k)).length};
+const totals={creatures:creatures.length+originalCreatures.length+C.length,attacks:Object.keys(attacks).length,equipment:Object.keys(gearCatalog).filter(k=>!/^p(32|33|34|35|36|37)-/.test(k)).length-1,magic:Object.keys(mugicCatalog).filter(k=>!/^p(32|33|34|35|36|37)-/.test(k)).length,locations:Object.keys(arenaCatalog).filter(k=>!/^p(32|33|34|35|36|37)-/.test(k)).length};
 assert.equal(Object.values(totals).reduce((a,b)=>a+b,0),217);
 console.log('PASS 120 cards & 40 mixed-duel simulations',totals,'TOTAL 217');
 

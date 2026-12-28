@@ -91,6 +91,6 @@ for(let i=0;i<80;i++){
   for(const u of [f,t])assert(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.max&&Number.isFinite(u.barrier)&&u.barrier>=0&&u.barrier<=20&&u.corrosionTurns>=0&&u.ruptureTurns>=0&&u.charges>=0);
  }
 }
-const counts={creatures:fullCreatures.length,attacks:Object.keys(attacks).length,equipment:Object.keys(gearCatalog).filter(k=>!/^p(35|36)-/.test(k)).length-1,magic:Object.keys(mugicCatalog).filter(k=>!/^p(35|36)-/.test(k)).length,locations:Object.keys(arenaCatalog).filter(k=>!/^p(35|36)-/.test(k)).length};
+const counts={creatures:fullCreatures.length,attacks:Object.keys(attacks).length,equipment:Object.keys(gearCatalog).filter(k=>!/^p(35|36|37)-/.test(k)).length-1,magic:Object.keys(mugicCatalog).filter(k=>!/^p(35|36|37)-/.test(k)).length,locations:Object.keys(arenaCatalog).filter(k=>!/^p(35|36|37)-/.test(k)).length};
 assert.deepEqual(counts,{creatures:71,attacks:91,equipment:67,magic:65,locations:63});
 console.log('PASS 80 cards and 80 mixed duels',counts,'TOTAL 357');

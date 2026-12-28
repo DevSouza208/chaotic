@@ -88,3 +88,11 @@ O bot considera cura por drenagem e retaliação ao selecionar ataques. A versã
 - Ambos os estados funcionam nos confrontos online resolvidos pelo host, são serializáveis e aparecem na interface de batalha. O bot considera os efeitos táticos.
 
 Total padrão: 107 criaturas, 127 ataques, 103 equipamentos, 101 magias e 99 localizações = 537 cartas jogáveis. Teste expansion36-smoke.mjs valida individualmente as 80 cartas, duração, imunidade, limite de cura, purificação, e 100 duelos mistos. Balanceamento experimental e multiplayer real ainda pendente.
+
+## Etapa 11 — selo de cura e compatibilidade de baralho (0.0.37)
+
+160 cartas autorais em expansion37.js, 32 por categoria. O selo de cura impede temporariamente todas as fontes de recuperação de energia (Mugics, efeitos de ataque, drenagem, recuperação e regeneração passiva/de campo). A duração avança em ações válidas, inclusive descarte; purificação remove o selo; criaturas e equipamentos podem ser imunes. O estado é serializado e visível na batalha. A cura foi concentrada em uma função comum, com limite de energia máxima.
+
+A montagem rápida dos ataques avalia compatibilidade por criatura, equipamento, atributos e localização, priorizando pelo menos quatro cartas sem requisitos quando disponíveis. O adversário de treinamento varia entre criaturas autorais e usa a mesma seleção de baralho. O catálogo online foi atualizado para 37.
+
+Total: 139 criaturas, 159 ataques, 135 equipamentos, 133 magias e 131 localizações = 697 cartas jogáveis. Teste expansion37-smoke.mjs valida individualmente as 160 novas cartas, interações do selo, baralhos e 120 duelos mistos. Balanceamento provisório; multiplayer real não retestado.

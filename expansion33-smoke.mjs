@@ -54,4 +54,4 @@ for(const [id,l] of Object.entries(L)){const f=unit(),t=unit({...base,elements:[
  case 'p33-l-copper':assert.equal(f.barrier,4);assert.equal(t.corrosion,2);assert.equal(t.corrosionTurns,2);break;
  default:assert.fail(id);
  }}
-const totals={creature:allC.length,attack:Object.keys(attacks).length,gear:Object.keys(gearCatalog).filter(k=>k!=='none'&&!/^p(34|35|36)-/.test(k)).length,mugic:Object.keys(mugicCatalog).filter(k=>!/^p(34|35|36)-/.test(k)).length,field:Object.keys(arenaCatalog).filter(k=>!/^p(34|35|36)-/.test(k)).length};assert.deepEqual(totals,{creature:55,attack:75,gear:51,mugic:49,field:47});console.log('PASS 20 cards',totals);
+const totals={creature:allC.length,attack:Object.keys(attacks).length,gear:Object.keys(gearCatalog).filter(k=>k!=='none'&&!/^p(34|35|36|37)-/.test(k)).length,mugic:Object.keys(mugicCatalog).filter(k=>!/^p(34|35|36|37)-/.test(k)).length,field:Object.keys(arenaCatalog).filter(k=>!/^p(34|35|36|37)-/.test(k)).length};assert.deepEqual(totals,{creature:55,attack:75,gear:51,mugic:49,field:47});console.log('PASS 20 cards',totals);
