@@ -819,3 +819,45 @@ body[data-screen=battle] header #leave{display:inline-flex;align-items:center;ju
 #battleScreen #mugicBar .mugic-card:disabled .mugic-heptagon{background:#394154;opacity:.8}
 #battleScreen #mugicBar .mugic-card:disabled .mugic-cost{color:#8792a2;background:#252832;border-color:#414553}
 @media(max-width:480px){.mugic-counter-label{display:none}.mugic-counters{gap:2px;max-width:55%}.mugic-counter-icons{gap:2px}.mugic-counter-icons>.mugic-heptagon{width:12px}}
+
+/* Preparation: centered mode and consolidated action dock. */
+header #prepMode,header #backHome{display:none}
+body[data-screen=select] header #prepMode{
+ display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ color:#f0d68a;font-size:clamp(15px,1.7vw,22px);font-weight:800;
+ letter-spacing:.07em;white-space:nowrap;line-height:1;pointer-events:none
+}
+body[data-screen=select] header #backHome{
+ display:grid;place-items:center;width:34px;height:34px;padding:0;
+ background:#1d2126;border:1px solid #343a42;color:#f5f6f8;border-radius:5px;font-size:22px;line-height:1
+}
+#selectScreen .prep-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex:none;margin-left:auto}
+#selectScreen .prep-actions #quickSetup,#selectScreen .prep-actions #prepRoomCopy{
+ background:#1a1d23;border:1px solid #383e46;min-height:42px;padding:8px 15px;white-space:nowrap
+}
+#selectScreen .prep-actions #quickSetup:hover:not(:disabled),#selectScreen .prep-actions #prepRoomCopy:hover:not(:disabled){background:#2b3038;border-color:#8c7a4c}
+#quickSetupDialog{
+ width:min(420px,calc(100% - 24px));max-width:none;margin:auto;padding:22px;
+ border:1px solid #454950;border-radius:10px;color:#f3f5f8;background:#171b21;box-shadow:0 22px 75px #0009
+}
+#quickSetupDialog::backdrop{background:#05070bb8;backdrop-filter:blur(3px)}
+#quickSetupDialog form{display:grid;gap:14px;margin:0}
+#quickSetupDialog h2{font-size:21px;font-weight:800;letter-spacing:-.02em}
+#quickSetupDialog p{color:#acb3be;line-height:1.5;font-size:13px}
+#quickSetupDialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:6px}
+#quickSetupDialog .dialog-actions button{min-height:38px;padding:8px 14px;font-size:12px}
+@media(max-width:650px){
+ body[data-screen=select] header .hud-right small{display:none}
+ body[data-screen=select] header .hud-right{gap:5px}
+ body[data-screen=select] header #backHome{width:27px;height:27px;font-size:18px}
+ #selectScreen .settings{flex-wrap:wrap}
+ #selectScreen .prep-actions{gap:4px;flex-wrap:wrap}
+ #selectScreen .prep-actions #quickSetup,#selectScreen .prep-actions #prepRoomCopy{min-height:32px;padding:4px 7px;font-size:10px}
+}
+@media(max-width:430px){
+ #selectScreen .prep-actions{flex:1 0 100%;justify-content:flex-end}
+}
+@media(max-height:500px){
+ body[data-screen=select] header #backHome{width:26px;height:26px;font-size:17px}
+ #selectScreen .prep-actions #quickSetup,#selectScreen .prep-actions #prepRoomCopy{min-height:29px;padding:4px 8px;font-size:10px}
+}
