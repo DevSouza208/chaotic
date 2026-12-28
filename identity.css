@@ -381,3 +381,8 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 .roulette-card .card-image-icon.has-card-image{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .roulette-card .card-image-icon.has-card-image img{position:absolute;left:50%;top:50%;width:71.6%;height:auto;max-height:none;transform:translate(-50%,-50%) rotate(90deg)}
 .roulette-card strong{position:relative;z-index:1;width:100%;padding:14px 6px 6px;background:linear-gradient(transparent,#000d);text-align:center}
+
+/* Mão cabe inteira, sem cortar a carta */
+.hand-zone{flex-basis:clamp(300px,44vh,430px)}
+.attack-slot{flex:0 0 clamp(132px,14.5vw,178px)}
+.actions{align-items:flex-start;overflow-y:hidden}
