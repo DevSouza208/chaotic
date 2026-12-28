@@ -1,4 +1,4 @@
-# Motor de regras declarativas — alpha 0.0.109
+# Motor de regras declarativas — alpha 0.0.110
 
 O catálogo importado continua sendo os dados fornecidos localmente por cada jogador. Nenhuma descrição é interpretada automaticamente como código: regras para cartas próprias devem ser definidas explicitamente e revistas individualmente.
 
@@ -52,3 +52,7 @@ O efeito `temporaryStat` permite aumentar ou reduzir um atributo de uma carta au
 ```
 
 Os modificadores acumulam e expiram individualmente. A ação que aplica o efeito não conta para a duração. A condição de uso e a prévia de dano consideram o valor efetivo; a base não é sobrescrita. A limpeza `purge` remove modificadores negativos, e `dispelStatBuffs` remove os positivos. A interface mostra valor e duração. Atributos efetivos nunca ficam abaixo de zero. Teste: `node temporary-stats-smoke.mjs`.
+
+## IDs de cartas
+
+O catálogo aceita IDs de 1 a 865 como inteiros ou strings. O motor usa chaves de texto canônicas para compatibilidade com objetos JSON e baralhos. IDs anteriores alfanuméricos continuam válidos. O importador não renumera cartas antigas automaticamente. Seleção de criaturas e equipes online usam o ID real em vez da posição no catálogo.

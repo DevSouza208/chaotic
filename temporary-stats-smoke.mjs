@@ -10,9 +10,9 @@ const fixture={cartas:[
  mk('test-field','locations',{}, {version:1,stats:[{stat:'speed',value:5}]})
 ]};
 globalThis.localStorage={getItem:k=>k==='perim-imported-catalog-v1'?JSON.stringify(fixture):null};
-const {importedCatalog}=await import('./equipment.js?v=109');
-const {importRuleSpec}=await import('./rule-spec.js?v=109');
-const e=await import('./engine.js?v=109');
+const {importedCatalog}=await import('./equipment.js?v=110');
+const {importRuleSpec}=await import('./rule-spec.js?v=110');
+const e=await import('./engine.js?v=110');
 const attacks=importedCatalog.attacks;
 const make=()=>{const a=e.fighter(importedCatalog.creatures[0],'none','test-clean'),b=e.fighter(importedCatalog.creatures[1],'none','test-clean');const s=e.createBattle(a,b,'test-field');s.combatSide=0;s.deckLists={player:Object.keys(attacks),enemy:Object.keys(attacks)};e.initDecks(s,attacks);return [s,a,b]};
 let [s,a,b]=make();

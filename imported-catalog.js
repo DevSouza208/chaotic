@@ -1,9 +1,9 @@
 // Optional catalog imported by the player on their own device.
 // The game ships without this data; importing stores it only in
 // localStorage and never uploads or shares it.
-import {importRuleSpec} from './rule-spec.js?v=109';
+import {importRuleSpec} from './rule-spec.js?v=110';
 export const CATALOG_STORAGE_KEY='perim-imported-catalog-v1';
-const SAFE_ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+import {cardId} from './card-id.js?v=110';
 const ELEMENTS={fire:'fogo',air:'ar',earth:'terra',water:'agua',fogo:'fogo',ar:'ar',terra:'terra',agua:'agua','água':'agua'};
 const TRIBE_ICONS={OverWorld:'🛡️',UnderWorld:'🔥',Mipedian:'🐉',Danian:'🐜',"M'arrillian":'🌊',Tribeless:'◆'};
 const CATEGORIES={creatures:'creatures',creature:'creatures',criaturas:'creatures',attacks:'attacks',attack:'attacks',ataques:'attacks',battlegear:'gear',gear:'gear',equipamentos:'gear',mugic:'mugic',mugics:'mugic',locations:'arena',location:'arena',locais:'arena',localizacoes:'arena','localizações':'arena'};
@@ -16,11 +16,12 @@ function elementsOf(value){
 export function parseImportedCatalog(value){
  const list=Array.isArray(value?.cartas)?value.cartas:Array.isArray(value?.cards)?value.cards:Array.isArray(value)?value:null;
  if(!list)return null;
- const creatures=[],attacks={},gear={},mugic={},arena={},images={};
+ const creatures=[],attacks={},gear={},mugic={},arena={},images={},seen=new Set();
  for(const entry of list){
   if(!entry||typeof entry!=='object')continue;
-  const id=text(entry.id),category=CATEGORIES[text(entry.categoria??entry.category).toLowerCase()];
-  if(!SAFE_ID.test(id)||!category)continue;
+  const id=cardId(entry.id),category=CATEGORIES[text(entry.categoria??entry.category).toLowerCase()];
+  if(!id||!category||seen.has(id))continue;
+  seen.add(id);
   const data=entry.dados&&typeof entry.dados==='object'?entry.dados:entry.data&&typeof entry.data==='object'?entry.data:entry;
   const name=text(entry.nome_pt)||text(entry.nome_en)||text(entry.name)||text(data.name)||id;
   const ability=text(data.ability);

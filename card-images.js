@@ -5,13 +5,14 @@
 //    localStorage; nothing is uploaded or shared by the game.
 export const ART_BASE='https://rqviicxuxgibpktobkve.supabase.co/storage/v1/object/public/chaotic%20cards/game-art/';
 export const MANIFEST_URL=ART_BASE+'manifest.json';
-import {loadImportedCatalog,saveImportedCatalog,clearImportedCatalog} from './imported-catalog.js?v=109';
+import {loadImportedCatalog,saveImportedCatalog,clearImportedCatalog} from './imported-catalog.js?v=110';
 export const IMPORT_STORAGE_KEY='perim-card-images-v1';
 const VALID_ID=/^p[0-9]{2,4}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const SAFE_ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+import {cardId,numericCardId} from './card-id.js?v=110';
+const validArtId=id=>numericCardId(id)!==null||VALID_ID.test(id);
 export function manifestIds(value){
  if(value?.version!==1||!Array.isArray(value.ids))return new Set();
- return new Set(value.ids.filter(id=>typeof id==='string'&&id.length<=100&&VALID_ID.test(id)));
+ return new Set(value.ids.map(cardId).filter(id=>id!==null&&validArtId(id)));
 }
 function safeImageUrl(value){
  if(typeof value!=='string'||value.length>2048)return null;
@@ -26,7 +27,7 @@ export function parseImageMap(value){
  const map=new Map();
  const add=(id,url)=>{
   const clean=safeImageUrl(url);
-  if(typeof id==='string'&&SAFE_ID.test(id)&&clean)map.set(id,clean);
+  const key=cardId(id);if(key!==null&&clean)map.set(key,clean);
  };
  if(!value||typeof value!=='object')return map;
  const list=Array.isArray(value.cartas)?value.cartas:Array.isArray(value.cards)?value.cards:null;
@@ -39,9 +40,9 @@ export function parseImageMap(value){
  return map;
 }
 export function cardImageUrl(id,ids,imported){
- if(typeof id!=='string')return null;
+ id=cardId(id);if(id===null)return null;
  if(imported instanceof Map&&imported.has(id))return imported.get(id);
- return VALID_ID.test(id)&&ids instanceof Set&&ids.has(id)?ART_BASE+id+'.webp':null;
+ return validArtId(id)&&ids instanceof Set&&ids.has(id)?ART_BASE+id+'.webp':null;
 }
 export async function fetchImageManifest(fetcher=globalThis.fetch){
  try{

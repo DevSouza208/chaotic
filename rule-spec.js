@@ -10,7 +10,8 @@ const effects=new Set(['damage','heal','charge','fear','cleanse','purge','barrie
 const noValue=new Set(['dispelStatBuffs','cleanse','purge','shatter','dispelRecovery','revealGear','shuffleDecks']);
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const number=(x,min=-1000,max=1000)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
-const id=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(x);
+import {cardId} from './card-id.js?v=110';
+const id=x=>cardId(x)!==null;
 const keys=(x,allowed)=>object(x)&&Object.keys(x).every(k=>allowed.includes(k));
 function condition(x,depth=0){
  if(!object(x)||depth>8)return false;

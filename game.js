@@ -1,17 +1,19 @@
+import {cardId,indexCards} from './card-id.js?v=110';
 import {roomRequest,roomCode} from './online.js?v=20';
-import {createTeamBattle} from './teams.js?v=109';
-import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor,catalogReady,importedCatalog} from './equipment.js?v=109';
+import {createTeamBattle} from './teams.js?v=110';
+import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor,catalogReady,importedCatalog} from './equipment.js?v=110';
 import {buildDeck} from './deck-builder.js?v=37';
-import {startCardImages} from './card-images.js?v=109';
+import {startCardImages} from './card-images.js?v=110';
 import {localizedTerm,localizedText,setupLocalization,initProvidedTranslations} from './localization-pt.js?v=90';
-import {ruleLabel,ruleSummary} from './rule-spec.js?v=109';
+import {ruleLabel,ruleSummary} from './rule-spec.js?v=110';
 initProvidedTranslations();
 const creatures=importedCatalog?.creatures??[],attacks=importedCatalog?.attacks??{};
+const creatureById=indexCards(creatures);
 const $=id=>document.getElementById(id);
 function randomMugic(){const ids=Object.keys(mugicCatalog).filter(id=>mugicCatalog[id].ruleState==='structured');return ids.length?ids[Math.floor(Math.random()*ids.length)]:null}
 function requireCatalog(){if(catalogReady)return true;const status=document.querySelector('.card-image-import-status');if(status)status.textContent='Importe o catálogo completo de cartas para jogar.';$('cardImageImport')?.click();return false}
 
-import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=109';
+import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=110';
 let net=null,onlineConfig=false;
 let state,chosenFields=[],pool=[],rolling=false,fieldBag=[],lastField=null,botTimer=null;
 function allowed(a,f,id){return !blockers(a,f,state.enemy,state,id).length}
@@ -154,7 +156,7 @@ $('field').replaceChildren(...Object.entries(arenaCatalog).map(([key,v])=>new Op
 const tabs=[['creature','Criaturas','♟'],['mugic','Mugics','♫'],['gear','Equip.','⚔'],['field','Locais','▤'],['attack','Ataques','✦']];
 
 function cardDetailData(type,id){
- if(type==='creature'){const c=creatures[Number(id)];return c?{artId:c.id,icon:c.icon,name:c.name,rows:[['Tribo',localizedTerm(c.tribe)],['Energia',c.energy],['Contadores de Mugic',c.mugicCounters??0],['Coragem',c.courage],['Poder',c.power],['Sabedoria',c.wisdom],['Velocidade',c.speed],['Elementos',(c.elements||[]).map(localizedTerm).join(', ')||'Nenhum'],['Habilidade',c.ability?localizedText(c.ability.description):''],['Execução',ruleLabel(c)]]}:null}
+ if(type==='creature'){const c=creatureById.get(cardId(id));return c?{artId:c.id,icon:c.icon,name:c.name,rows:[['Tribo',localizedTerm(c.tribe)],['Energia',c.energy],['Contadores de Mugic',c.mugicCounters??0],['Coragem',c.courage],['Poder',c.power],['Sabedoria',c.wisdom],['Velocidade',c.speed],['Elementos',(c.elements||[]).map(localizedTerm).join(', ')||'Nenhum'],['Habilidade',c.ability?localizedText(c.ability.description):''],['Execução',ruleLabel(c)]]}:null}
  const catalog=type==='gear'?gearCatalog:type==='field'?arenaCatalog:type==='attack'?attacks:mugicCatalog;
  const c=catalog[id];if(!c)return null;
  const rows=type==='attack'?[['Pontos de montagem (BP)',c.buildPoints??0],['Dano base',c.baseDamage??c.damage??0],['Dano elemental',Object.entries(c.elementalDamage||{}).map(([k,v])=>localizedTerm(k)+' +'+v).join(', ')||'Nenhum'],['Efeito',localizedText(c.description)]]:type==='mugic'?[['Custo',c.cost??0],['Efeito',localizedText(c.description)]]:[['Detalhes',localizedText(c.description)]];
@@ -179,7 +181,7 @@ $('closeCardDetail').onclick=()=>$('cardDetail').close();
 // Shared card gestures: inspection is never a play action.
 let suppressClickUntil=0,activeCardDrag=null;
 document.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation()}},true);
-function creatureDetail(f){const index=creatures.findIndex(c=>String(c.id)===String(f?.id));if(index>=0)openCardDetail('creature',String(index))}
+function creatureDetail(f){const id=cardId(f?.id);if(creatureById.has(id))openCardDetail('creature',id)}
 function clearCardDrag(){
  if(activeCardDrag)activeCardDrag.el.classList.remove('card-dragging');
  activeCardDrag=null;document.body.classList.remove('holding-card');
@@ -203,7 +205,7 @@ function resolveCardDrop(item,node){
   const stack=hit('.formation-stack[data-slot]');
   if(stack){
    const n=Number(stack.dataset.slot),slot=roster[n];if(!slot)return null;
-   if(item.type==='creature'&&creatures[Number(item.id)])return action(stack,()=>{slot.creature=creatures[Number(item.id)];updatePrep()});
+   if(item.type==='creature'&&creatureById.get(cardId(item.id)))return action(stack,()=>{slot.creature=creatureById.get(cardId(item.id));updatePrep()});
    if(item.type==='gear'&&slot.creature&&gearCatalog[item.id])return action(stack,()=>{slot.gear=item.id;updatePrep()});
    if(item.type==='prep-creature'&&roster[item.index]?.creature&&item.index!==n)return action(stack,()=>{[roster[n],roster[item.index]]=[roster[item.index],roster[n]];updatePrep()});
    if(item.type==='prep-gear'&&slot.creature&&roster[item.index]?.creature&&item.index!==n)return action(stack,()=>{[slot.gear,roster[item.index].gear]=[roster[item.index].gear,slot.gear];updatePrep()});
@@ -324,7 +326,7 @@ function renderLibraryFilters(){
 }
 function matchesLibraryFilters(id){
  if(category!=='creature')return true;
- const c=creatures[Number(id)];
+ const c=creatureById.get(cardId(id));
  return !!c&&(!libraryTribes.size||libraryTribes.has(c.tribe))&&[...libraryElements].every(e=>(c.elements||[]).includes(e));
 }
 
@@ -333,11 +335,11 @@ function library(){
  $('prepTabs').replaceChildren();
  for(const [key,name,icon] of tabs){const b=document.createElement('button');b.innerHTML=categoryGlyph(icon)+name;b.setAttribute('aria-pressed',String(category===key));b.onclick=()=>{category=key;selected=null;$('librarySearch').value='';$('wheel').scrollTop=0;library();prepView(key==='gear'||key==='creature'?'formation':key)};$('prepTabs').append(b)}
  $('libraryTitle').textContent=tabs.find(t=>t[0]===category)[1];
- const list=category==='creature'?creatures.map((c,i)=>[String(i),c.name,c.icon,'Energia '+c.energy+(c.role?' • '+localizedTerm(c.role):'')+(c.ability?' • '+c.ability.name+' • '+localizedText(c.ability.description):'')]):Object.entries(category==='gear'?gearCatalog:category==='field'?arenaCatalog:category==='attack'?attacks:mugicCatalog).map(([id,c])=>[id,c.name,category==='gear'?(c.icon||'⚔'):category==='field'?(c.icon||'▤'):category==='attack'?'✦':'♫',category==='attack'?(localizedText(c.description)||'Dano base '+(c.baseDamage??c.damage??0)):category==='mugic'?'Custo '+c.cost+(c.description?' • '+localizedText(c.description):''):(localizedText(c.description)||(category==='gear'?(c.damage?'Dano +'+c.damage:c.energy?'Energia +'+c.energy:c.reduction?'Redução '+c.reduction:c.charges?'Cargas +'+c.charges:'Equipamento'):'') )]);
+ const list=category==='creature'?creatures.map(c=>[c.id,c.name,c.icon,'Energia '+c.energy+(c.role?' • '+localizedTerm(c.role):'')+(c.ability?' • '+c.ability.name+' • '+localizedText(c.ability.description):'')]):Object.entries(category==='gear'?gearCatalog:category==='field'?arenaCatalog:category==='attack'?attacks:mugicCatalog).map(([id,c])=>[id,c.name,category==='gear'?(c.icon||'⚔'):category==='field'?(c.icon||'▤'):category==='attack'?'✦':'♫',category==='attack'?(localizedText(c.description)||'Dano base '+(c.baseDamage??c.damage??0)):category==='mugic'?'Custo '+c.cost+(c.description?' • '+localizedText(c.description):''):(localizedText(c.description)||(category==='gear'?(c.damage?'Dano +'+c.damage:c.energy?'Energia +'+c.energy:c.reduction?'Redução '+c.reduction:c.charges?'Cargas +'+c.charges:'Equipamento'):'') )]);
  const fold=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');const query=fold($('librarySearch').value.trim());const matches=(name,detail)=>!query||query.split(/\s+/).every(q=>fold(name+' '+detail).includes(q));$('libraryCount').textContent=list.filter(x=>x[0]!=='none'&&matchesLibraryFilters(x[0])&&matches(x[1],x[3])).length+' cartas';const scroll=$('wheel').scrollTop;$('wheel').replaceChildren();
  for(const [id,name,icon,detail] of list){
   if(!matchesLibraryFilters(id)||!matches(name,detail))continue;
-  const b=document.createElement('button');b.dataset.category=category;b.draggable=true;if(category==='creature'){const c=creatures[Number(id)];b.title=c.ability?c.ability.name+': '+localizedText(c.ability.description):detail}else if(category==='gear'||category==='field'||category==='mugic'){b.title=detail}b.innerHTML=artMark(category==='creature'?creatures[Number(id)].id:id,icon)+'<strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small>';b.setAttribute('aria-pressed',String(category==='attack'?chosenAttacks.includes(id):selected?.type===category&&selected?.id===id));const item={type:category,id};
+  const b=document.createElement('button');b.dataset.category=category;b.draggable=true;if(category==='creature'){const c=creatureById.get(cardId(id));b.title=c.ability?c.ability.name+': '+localizedText(c.ability.description):detail}else if(category==='gear'||category==='field'||category==='mugic'){b.title=detail}b.innerHTML=artMark(category==='creature'?creatureById.get(cardId(id)).id:id,icon)+'<strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small>';b.setAttribute('aria-pressed',String(category==='attack'?chosenAttacks.includes(id):selected?.type===category&&selected?.id===id));const item={type:category,id};
   bindCard(b,item,()=>openCardDetail(item.type,item.id));$('wheel').append(b)
  }$('wheel').scrollTop=scroll;
 }
@@ -457,7 +459,7 @@ $('configBack').onclick=()=>net?leaveOnline():screen(onlineConfig?'online':'home
 
 
 // Private rooms: host resolves the game, guest submits versioned commands.
-function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return '109-'+(h>>>0).toString(16)}
+function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return '110-'+(h>>>0).toString(16)}
 function mySide(){return net&&!net.host?1:0}
 function notice(msg){$('onlineNotice').hidden=!msg;$('onlineNotice').textContent=msg||''}
 function onlineStatus(msg){$('onlineStatus').textContent=msg}
@@ -487,12 +489,12 @@ function connectOnline(session,data){
  onlineConfig=true;$('opponentType').textContent='Jogador online';$('start').textContent='Confirmar equipe →';
  $('backHome').onclick=()=>leaveOnline();net.timer=setInterval(pollOnline,1200);
 }
-function encodeTeam(){return {units:roster.map(x=>({index:creatures.indexOf(x.creature),gear:x.gear,mugic:x.mugic??'none'})),fields:[...chosenFields],deck:[...chosenAttacks]}}
+function encodeTeam(){return {units:roster.map(x=>({id:cardId(x.creature?.id),gear:x.gear,mugic:x.mugic??'none'})),fields:[...chosenFields],deck:[...chosenAttacks]}}
 function decodeTeam(data){
  if(!data||!Array.isArray(data.units)||data.units.length!==roster.length||!Array.isArray(data.fields)||data.fields.length!==fieldLimit()||new Set(data.fields).size!==fieldLimit()||data.fields.some(id=>!Object.hasOwn(arenaCatalog,id)))return null;
  if(!Array.isArray(data.deck)||data.deck.length!==deckLimit()||new Set(data.deck).size!==data.deck.length||data.deck.some(id=>!Object.hasOwn(attacks,id)))return null;
- if(data.units.some(x=>!x||!Number.isInteger(x.index)||!creatures[x.index]||!Object.hasOwn(gearCatalog,x.gear)||(x.mugic!=='none'&&!Object.hasOwn(mugicCatalog,x.mugic))))return null;
- return data.units.map(x=>({creature:creatures[x.index],gear:x.gear,mugic:x.mugic==='none'?null:x.mugic}));
+ if(data.units.some(x=>!x||!creatureById.has(cardId(x.id))||!Object.hasOwn(gearCatalog,x.gear)||(x.mugic!=='none'&&!Object.hasOwn(mugicCatalog,x.mugic))))return null;
+ return data.units.map(x=>({creature:creatureById.get(cardId(x.id)),gear:x.gear,mugic:x.mugic==='none'?null:x.mugic}));
 }
 async function readyOnline(){
  if(!net||net.ready||$('start').disabled)return;

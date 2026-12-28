@@ -1,5 +1,5 @@
 // The only playable cards are from the catalog the player imports locally.
-import {loadImportedCatalog} from './imported-catalog.js?v=109';
+import {loadImportedCatalog} from './imported-catalog.js?v=110';
 export const importedCatalog=loadImportedCatalog();
 export const gearCatalog={none:{name:'Nenhum',description:'Sem equipamento'},...(importedCatalog?.gear??{})};
 export const mugicCatalog=importedCatalog?.mugic??{};
