@@ -452,3 +452,46 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 .formation-stack{max-height:100%}
 .formation-slot{background:linear-gradient(160deg,#161d26cc,#0c1118cc)!important;border:1px dashed #4a5563!important;border-radius:8px}
 .formation-stack[data-filled="true"] .formation-slot{border-style:solid!important}
+
+/* Formation HUD: container-sized tactical grid, independent of viewport height. */
+#selectScreen #formation:not([hidden]){
+ display:grid!important;container-type:size;position:relative;isolation:isolate;
+ flex:1 1 0;height:auto;min-height:0;width:100%;max-width:none;margin:0;
+ padding:0;gap:0;align-items:center;justify-items:center;overflow:hidden;
+ grid-template-rows:repeat(var(--formation-rows,1),minmax(0,1fr));
+}
+#selectScreen #formation[data-count="3"]{--formation-rows:2;--formation-cols:2}
+#selectScreen #formation[data-count="6"]{--formation-rows:3;--formation-cols:3}
+#selectScreen #formation[data-count="1"]{--formation-rows:1;--formation-cols:1}
+#selectScreen #formation:not([hidden])::before{content:"";position:absolute;inset:5% 12%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#bda36b0c,transparent 70%),linear-gradient(135deg,transparent 49.8%,#bda36b13 50%,transparent 50.2%),linear-gradient(45deg,transparent 49.8%,#bda36b13 50%,transparent 50.2%);border:1px solid #bda36b14;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#selectScreen #formation .formation-row{
+ display:grid!important;grid-auto-flow:column;grid-auto-columns:max-content;
+ place-content:center;align-items:center;justify-content:center;
+ width:100%;height:100%!important;min-height:0;gap:clamp(8px,2cqw,24px);
+}
+#selectScreen #formation[data-count] .formation-stack{
+ --card-w:min(240px,calc((100cqh / var(--formation-rows) - 18px)*63/88),calc((100cqw - 32px - (var(--formation-cols) - 1)*24px)/var(--formation-cols)));
+ width:var(--card-w)!important;height:auto!important;max-width:none;max-height:none!important;
+ aspect-ratio:63/88!important;margin:0;position:relative;
+}
+#selectScreen #formation .formation-slot{
+ border:1px solid #75684c!important;border-radius:5px;
+ background:linear-gradient(145deg,#252a32,#14181e)!important;
+ box-shadow:0 5px 16px #0007,inset 0 0 0 3px #11151b;
+ justify-content:center;gap:clamp(2px,1cqh,8px);padding:4px;
+ font-size:clamp(9px,2.8cqh,14px);
+}
+#selectScreen #formation .formation-stack[data-filled="false"] .formation-slot::before{
+ content:"";position:absolute;inset:4px;pointer-events:none;
+ background:linear-gradient(#c8ae73,#c8ae73) top left/13px 2px,linear-gradient(#c8ae73,#c8ae73) top left/2px 13px,linear-gradient(#c8ae73,#c8ae73) top right/13px 2px,linear-gradient(#c8ae73,#c8ae73) top right/2px 13px,linear-gradient(#c8ae73,#c8ae73) bottom left/13px 2px,linear-gradient(#c8ae73,#c8ae73) bottom left/2px 13px,linear-gradient(#c8ae73,#c8ae73) bottom right/13px 2px,linear-gradient(#c8ae73,#c8ae73) bottom right/2px 13px;background-repeat:no-repeat;
+}
+#selectScreen #formation .formation-stack[data-filled="false"] .formation-slot span{
+ display:grid;place-items:center;width:30%;aspect-ratio:1;border:1px solid #85734e;border-radius:50%;color:#e4c76e;font-size:clamp(14px,5cqh,30px);
+}
+#selectScreen #formation .formation-slot small{font-size:clamp(8px,2cqh,11px);line-height:1.1}
+#selectScreen #formation .formation-slot:hover,#selectScreen #formation .formation-slot.drag-over{border-color:var(--gold)!important;box-shadow:0 0 12px #e4c76e44}
+#selectScreen #formation .formation-slot>.card-image-icon.has-card-image{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+#selectScreen #formation .formation-slot>.card-image-icon.has-card-image img{width:100%;height:100%;object-fit:contain!important}
+#selectScreen #formation .gear-under{inset:auto -5px -5px auto;width:30%;height:30%;z-index:3;border-radius:4px;overflow:hidden;pointer-events:none;font-size:7px}
+#selectScreen #formation .gear-under.has-card-image>.card-remote-image{inset:0;width:100%;height:100%;object-fit:contain}
+#selectScreen #formation[hidden]{display:none!important}
