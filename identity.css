@@ -1207,3 +1207,9 @@ body:not(.holding-card) [data-card-draggable="true"]:hover:not(.card-dragging){p
 @keyframes perim-selection-glow{0%,100%{box-shadow:0 0 0 1px #e4c76e,0 0 8px #e4c76e66,inset 0 0 5px #e4c76e33}50%{box-shadow:0 0 0 2px #ffe6a0,0 0 20px #e4c76eaa,inset 0 0 9px #e4c76e55}}
 #strategyBoard .strategy-cell.chosen,#strategyBoard .strategy-cell.card-dragging,#strategyBoard .strategy-cell.card-drop-hover{border-color:#ffe09a!important;animation:perim-selection-glow 1.15s ease-in-out infinite!important}
 @media(prefers-reduced-motion:reduce){#strategyBoard .strategy-cell.chosen,#strategyBoard .strategy-cell.card-dragging,#strategyBoard .strategy-cell.card-drop-hover{animation:none!important;box-shadow:0 0 0 2px #e4c76e,0 0 12px #e4c76e88}}
+
+/* Rolling energy digits, each clipped to its own line. */
+.fighter-energy strong{font-variant-numeric:tabular-nums}
+.fighter-energy .energy-digit{display:inline-block;overflow:hidden;height:1em;line-height:1em;vertical-align:-.04em;width:.62em;text-align:center}
+.fighter-energy .energy-digit-track{display:block;line-height:1em}
+.fighter-energy .energy-digit-track>span{display:block;height:1em;line-height:1em}
