@@ -436,3 +436,12 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 .formation-row{display:flex!important;flex:1 1 0;min-height:0;justify-content:center;align-items:stretch;gap:12px;width:100%}
 .formation-stack{flex:0 1 auto;height:100%!important;width:auto!important;max-width:46%;aspect-ratio:63/88!important;margin:auto}
 #formation[data-count="1"] .formation-stack{max-width:min(320px,70%)}
+
+/* Configuração compacta */
+.config-body{justify-content:center;gap:18px;padding:20px clamp(16px,6vw,90px)}
+.config-body h2{font-size:clamp(24px,3vw,38px)}
+#modeCards{max-width:1020px;width:100%;margin:0 auto}
+#modeCards button{padding:20px 14px 18px;gap:4px}
+#modeCards svg{height:104px;max-width:150px}
+#modeCards strong{font-size:34px}
+.config-rules{max-width:1020px;width:100%;margin:0 auto}
