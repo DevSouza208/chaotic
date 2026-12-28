@@ -314,5 +314,5 @@ small{color:var(--muted)}
 .perim-logo{color:#f5f6f7;flex:none}
 .brand .perim-logo{width:44px;height:27px}
 .hero-logo{display:flex;flex-direction:column;align-items:center;gap:10px}
-.hero-logo .perim-logo{width:min(185px,42vw);height:auto}
+.hero-logo .perim-logo{width:min(120px,30vw);height:auto}
 .hero-logo .game-wordmark{letter-spacing:.18em;text-transform:uppercase}
