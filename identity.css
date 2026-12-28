@@ -325,3 +325,5 @@ small{color:var(--muted)}
 #deckCards button strong{position:relative;z-index:1;width:100%;padding:12px 4px 3px;background:linear-gradient(transparent,#000d);font-size:11px;line-height:1.1}
 #deckCards button small{position:relative;z-index:1;width:100%;padding:0 4px 5px;background:#000d;font-size:10px}
 @media(max-width:900px){#deckCards{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
+
+#deckCards.drag-over{outline:2px dashed var(--gold);outline-offset:-4px}
