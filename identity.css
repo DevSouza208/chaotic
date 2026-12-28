@@ -549,3 +549,8 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 #selectScreen .prep-field #fieldSlots:not([hidden])>button.has-card-image>.card-remote-image{
  position:absolute;left:50%;top:50%;width:71.59%;height:auto;max-width:none;max-height:none;object-fit:contain;transform:translate(-50%,-50%) rotate(90deg);margin:0;
 }
+
+/* Larger library cards, preserving the existing sidebar and scroll. */
+#selectScreen #wheel button{width:min(100%,clamp(150px,25vh,232px))}
+#selectScreen #wheel button[data-category=field]{width:min(100%,238px)}
+@media(max-width:650px){#selectScreen #wheel button,#selectScreen #wheel button[data-category=field]{width:100%}}
