@@ -1172,3 +1172,13 @@ body[data-screen=board] header #prepMode{
   width:100%;height:calc(var(--formation-card-w)*88/63)!important;
  }
 }
+
+/* Center the empty formation add icon without font baseline distortion. */
+#selectScreen #formation .formation-stack[data-filled="false"] .formation-slot > span{
+ position:relative;display:block;box-sizing:border-box;padding:0;width:clamp(20px,30%,38px);height:auto;aspect-ratio:1/1;flex:none;align-self:center;font-size:0;line-height:0;border-radius:50%;
+}
+#selectScreen #formation .formation-stack[data-filled="false"] .formation-slot > span::before,
+#selectScreen #formation .formation-stack[data-filled="false"] .formation-slot > span::after{
+ content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:currentColor;border-radius:1px;width:44%;height:2px;
+}
+#selectScreen #formation .formation-stack[data-filled="false"] .formation-slot > span::after{width:2px;height:44%}
