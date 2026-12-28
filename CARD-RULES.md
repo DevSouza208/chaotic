@@ -42,3 +42,11 @@ Teste: node original-magic-smoke.mjs; regressões das etapas anteriores. Próxim
 Efeitos: bônus elementais e de atributos, regeneração, dano ambiental não letal, redução de ataques, aumento/redução de custo de magia, carga inicial por confronto, remoção/aplicação de medo, bônus multielemental e defesa reforçada. Valores de balanceamento são provisórios.
 
 Teste: node original-locations-smoke.mjs, regressões anteriores. Total do catálogo padrão: 97 entradas jogáveis, excluindo a opção Nenhum. Ainda sem ilustrações definitivas ou validação multiplayer real.
+
+## Etapa 6 — expansão (0.0.31)
+
+120 novas cartas autorais em expansion31.js: 32 criaturas, 32 ataques, 24 equipamentos, 20 magias e 12 localizações. Quatro especializações elementares, nomes e IDs próprios, atributos e efeitos parametrizados. A montagem rápida varia os ataques entre opções compatíveis e a busca aceita termos de nome/efeito sem exigir acentos. O catálogo anterior permanece disponível.
+
+Teste: node expansion31-smoke.mjs valida IDs e nomes únicos, todas as 120 cartas (incluindo bloqueios, estado, custos e efeitos) e 40 simulações de duelos mistos de até 30 ações. As regressões das etapas anteriores continuam testadas.
+
+Total padrão: 43 criaturas, 63 ataques, 39 equipamentos, 37 magias e 35 localizações = 217 cartas jogáveis. A opção Nenhum não é contada. Os números são provisórios de balanceamento, e as cartas usam símbolos provisórios; o acervo oficial permanece separado. Teste multiplayer real ainda pendente.
