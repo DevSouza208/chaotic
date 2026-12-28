@@ -1182,3 +1182,6 @@ body[data-screen=board] header #prepMode{
  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:currentColor;border-radius:1px;width:44%;height:2px;
 }
 #selectScreen #formation .formation-stack[data-filled="false"] .formation-slot > span::after{width:2px;height:44%}
+
+/* Full attack artwork: retain fallback labels only when artwork is unavailable. */
+#selectScreen #deckCards>button.has-card-image>strong,#selectScreen #deckCards>button.has-card-image>small{display:none!important}
