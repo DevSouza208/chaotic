@@ -68,17 +68,6 @@ function openCardDetail(type,id){
  const data=cardDetailData(type,id);if(!data)return;
  const body=$('cardDetailBody');
  body.innerHTML='<div class="card-detail-art'+(type==='field'?' landscape':'')+'">'+artMark(data.artId,data.icon)+'</div><div class="card-detail-info"><h2>'+esc(data.name)+'</h2>'+data.rows.filter(([,v])=>v!==''&&v!=null).map(([k,v])=>'<p><strong>'+esc(k)+'</strong><span>'+esc(v)+'</span></p>').join('')+'<small>Arraste a carta para usar.</small></div>';
- $('useCardDetail').onclick=()=>{
-  if(type==='attack'){
-   if(chosenAttacks.includes(id))chosenAttacks=chosenAttacks.filter(k=>k!==id);
-   else if(chosenAttacks.length<deckLimit())chosenAttacks.push(id);
-   else{notice('Baralho cheio. Remova uma carta primeiro.');return}
-   formation();library();
-  }else{
-   selected={type,id};library();
-  }
-  $('cardDetail').close();
- };
  $('cardDetail').showModal();
 }
 $('closeCardDetail').onclick=()=>$('cardDetail').close();
