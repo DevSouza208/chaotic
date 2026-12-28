@@ -339,3 +339,5 @@ small{color:var(--muted)}
 
 /* Código da sala sempre no topo */
 body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top:8px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);max-width:min(92vw,560px);text-align:center;z-index:30}
+.drag-ghost{position:fixed;z-index:999;pointer-events:none;opacity:.88;transform:scale(1.04);box-shadow:0 14px 34px #000a}
+#wheel button,#deckCards button{touch-action:none}

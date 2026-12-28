@@ -51,7 +51,7 @@ let roster=[],selected=null,category='creature',chosenAttacks=[];
 const deckLimit=()=>Math.min(18,Object.keys(attacks).length);
 const shuffleList=items=>{const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out};
 function suggestedDeck(){return buildDeck(attacks,roster.filter(x=>x.creature).map(x=>fighter(x.creature,x.gear,x.mugic||'heal')),chosenFields.filter(Boolean),deckLimit())}
-function renderDeck(){ $('deckStatus').textContent=chosenAttacks.length+' / '+deckLimit()+' ataques';$('deckCards').replaceChildren();for(const id of chosenAttacks){const a=attacks[id];if(!a)continue;const b=document.createElement('button');b.title='Remover '+a.name;artNode(b,id);b.innerHTML='<strong>'+esc(a.name)+'</strong><small>'+esc(a.baseDamage??a.damage??0)+' dano base • ×</small>';b.draggable=true;b.ondragstart=e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'deck-attack',id}));e.dataTransfer.effectAllowed='move'};b.onclick=()=>{chosenAttacks=chosenAttacks.filter(k=>k!==id);formation();library()};$('deckCards').append(b)}}
+function renderDeck(){ $('deckStatus').textContent=chosenAttacks.length+' / '+deckLimit()+' ataques';$('deckCards').replaceChildren();for(const id of chosenAttacks){const a=attacks[id];if(!a)continue;const b=document.createElement('button');b.title='Remover '+a.name;artNode(b,id);b.innerHTML='<strong>'+esc(a.name)+'</strong><small>'+esc(a.baseDamage??a.damage??0)+' dano base • ×</small>';b.draggable=true;touchDrag(b,{type:'deck-attack',id});b.ondragstart=e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'deck-attack',id}));e.dataTransfer.effectAllowed='move'};b.onclick=()=>{chosenAttacks=chosenAttacks.filter(k=>k!==id);formation();library()};$('deckCards').append(b)}}
 
 const handSize=document.createElement('select');for(const n of [3,4,5])handSize.add(new Option(n+' cartas na mão',n));handSize.value='4';const handLabel=document.createElement('label');handLabel.textContent='Tamanho da mão ';handLabel.append(handSize);$('handConfig').append(handLabel);
 $('field').replaceChildren(...Object.entries(arenaCatalog).map(([key,v])=>new Option(v.name,key)));
@@ -83,6 +83,51 @@ function openCardDetail(type,id){
 }
 $('closeCardDetail').onclick=()=>$('cardDetail').close();
 
+
+let suppressClickUntil=0;
+document.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation()}},true);
+function touchDrag(el,item){
+ el.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse')return;
+  const startX=e.clientX,startY=e.clientY;let ghost=null;
+  const move=ev=>{
+   if(!ghost&&Math.hypot(ev.clientX-startX,ev.clientY-startY)<12)return;
+   ev.preventDefault();
+   if(!ghost){
+    ghost=el.cloneNode(true);ghost.className+=' drag-ghost';
+    ghost.style.width=el.offsetWidth+'px';ghost.style.height=el.offsetHeight+'px';
+    document.body.append(ghost);selected=item.type==='deck-attack'?selected:item;
+   }
+   ghost.style.left=(ev.clientX-el.offsetWidth/2)+'px';
+   ghost.style.top=(ev.clientY-el.offsetHeight/2)+'px';
+  };
+  const up=ev=>{
+   removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+   if(!ghost)return;
+   ghost.remove();suppressClickUntil=Date.now()+350;
+   const target=document.elementFromPoint(ev.clientX,ev.clientY);
+   if(!target)return;
+   if(item.type==='deck-attack'){
+    if(target.closest('#wheel')){chosenAttacks=chosenAttacks.filter(k=>k!==item.id);formation();library()}
+    return;
+   }
+   if(item.type==='attack'&&target.closest('#deckCards')){
+    if(chosenAttacks.includes(item.id)){notice('Essa carta já está no baralho.');return}
+    if(chosenAttacks.length>=deckLimit()){notice('Baralho cheio. Remova uma carta primeiro.');return}
+    chosenAttacks.push(item.id);formation();library();return;
+   }
+   const slot=target.closest('.formation-slot');
+   if(slot){const slots=[...document.querySelectorAll('.formation-slot')];assign(slots.indexOf(slot),item);return}
+   const mugic=target.closest('#mugicSlots button');
+   if(mugic&&item.type==='mugic'&&mugicCatalog[item.id]){const i=[...$('mugicSlots').children].indexOf(mugic);roster[i].mugic=item.id;formation();return}
+   const field=target.closest('#fieldSlots button');
+   if(field&&item.type==='field'&&arenaCatalog[item.id]){const i=[...$('fieldSlots').children].indexOf(field);if(!chosenFields.some((v,j)=>v===item.id&&j!==i)){chosenFields[i]=item.id;formation()}}
+  };
+  addEventListener('pointermove',move,{passive:false});
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ });
+}
+
 function library(){
  $('prepTabs').replaceChildren();
  for(const [key,name,icon] of tabs){const b=document.createElement('button');b.innerHTML='<span>'+icon+'</span>'+name;b.setAttribute('aria-pressed',String(category===key));b.onclick=()=>{category=key;selected=null;$('librarySearch').value='';$('wheel').scrollTop=0;library();prepView(key==='gear'||key==='creature'?'formation':key)};$('prepTabs').append(b)}
@@ -93,7 +138,7 @@ function library(){
   if(!matches(name,detail))continue;
   const b=document.createElement('button');b.dataset.category=category;b.draggable=true;if(category==='creature'){const c=creatures[Number(id)];b.title=c.ability?c.ability.name+': '+c.ability.description:detail}else if(category==='gear'||category==='field'||category==='mugic'){b.title=detail}b.innerHTML=artMark(category==='creature'?creatures[Number(id)].id:id,icon)+'<strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small>';b.setAttribute('aria-pressed',String(category==='attack'?chosenAttacks.includes(id):selected?.type===category&&selected?.id===id));const item={type:category,id};
   b.onclick=()=>openCardDetail(category,id);
-  b.ondragstart=e=>{selected=item;e.dataTransfer.setData('text/plain',JSON.stringify(item));e.dataTransfer.effectAllowed='copy'};$('wheel').append(b)
+  touchDrag(b,item);b.ondragstart=e=>{selected=item;e.dataTransfer.setData('text/plain',JSON.stringify(item));e.dataTransfer.effectAllowed='copy'};$('wheel').append(b)
  }$('wheel').scrollTop=scroll;
 }
 $('deckCards').ondragover=e=>{e.preventDefault();$('deckCards').classList.add('drag-over')};
