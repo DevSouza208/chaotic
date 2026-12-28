@@ -357,3 +357,10 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 .attack-card .attack-damage{position:relative;z-index:1;width:100%;background:#000e;line-height:1}
 .attack-card small{position:relative;z-index:1;width:100%;padding:2px 6px 7px;background:#000e;max-height:44px;overflow:hidden}
 @media(max-width:900px){.grid#fighters article{grid-template-columns:minmax(84px,130px) 1fr;padding:8px}.attack-slot{flex-basis:140px}}
+
+/* Mão: carta completa o quadrado, detalhes no botão direito */
+.attack-card .attack-symbol.has-card-image img{object-fit:cover}
+.attack-card small{display:none}
+.attack-card strong{padding-top:22px}
+.grid#fighters article .portrait{align-self:stretch}
+#fighters .portrait .card-image-icon.has-card-image img{height:100%;max-height:320px}
