@@ -336,3 +336,6 @@ small{color:var(--muted)}
 .card-detail-art.landscape{aspect-ratio:88/63}
 .card-detail-art.landscape .card-image-icon.has-card-image{position:relative}
 .card-detail-art.landscape .card-image-icon.has-card-image img{position:absolute;left:50%;top:50%;width:71.6%;height:auto;transform:translate(-50%,-50%) rotate(90deg)}
+
+/* Código da sala sempre no topo */
+body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top:8px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);max-width:min(92vw,560px);text-align:center;z-index:30}
