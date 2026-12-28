@@ -495,3 +495,31 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 #selectScreen #formation .gear-under{inset:auto -5px -5px auto;width:30%;height:30%;z-index:3;border-radius:4px;overflow:hidden;pointer-events:none;font-size:7px}
 #selectScreen #formation .gear-under.has-card-image>.card-remote-image{inset:0;width:100%;height:100%;object-fit:contain}
 #selectScreen #formation[hidden]{display:none!important}
+
+/* Unified preparation HUD: Mugics, locations and attack deck. */
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots):not([hidden]){
+ display:grid;container-type:size;flex:1 1 0;min-height:0;position:relative;isolation:isolate;
+ grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);
+ place-items:center;gap:clamp(4px,1vw,14px);padding:8px;
+}
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots):not([hidden])::before{content:"";position:absolute;inset:8% 10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#bda36b12,transparent 70%);border:1px solid #bda36b18;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots)>button{grid-column:span 2;position:relative;min-width:0;min-height:0;width:min(100%,calc((100cqh - 20px)*63/88),190px);height:auto;aspect-ratio:63/88;padding:5px;overflow:hidden;white-space:normal}
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots)>button:only-child{grid-column:2/span 4;width:min(100%,calc((100cqh - 20px)*63/88),240px)}
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots):has(>button:nth-child(4))>button{width:min(100%,calc((50cqh - 12px)*63/88),190px)}
+#selectScreen .prep-field #fieldSlots>button{aspect-ratio:88/63;width:min(100%,calc((100cqh - 20px)*88/63),240px)}
+#selectScreen .prep-field #fieldSlots:has(>button:nth-child(4))>button{width:min(100%,calc((50cqh - 12px)*88/63),240px)}
+#selectScreen .prep-field #fieldSlots:has(>button:nth-child(5)):not(:has(>button:nth-child(6)))>button:nth-child(4){grid-column:2/span 2}
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots)>button,#selectScreen #deckCards>button{
+ border:1px solid #75684c;border-radius:5px;background:linear-gradient(145deg,#252a32,#14181e);
+ box-shadow:0 5px 16px #0007,inset 0 0 0 3px #11151b;color:#e4e5e8;
+}
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots)>button:not(.has-card-image)::after,#selectScreen #deckCards>button:not(.has-card-image)::after{
+ content:"";position:absolute;inset:4px;pointer-events:none;
+ background:linear-gradient(#c8ae73,#c8ae73) top left/12px 2px,linear-gradient(#c8ae73,#c8ae73) top left/2px 12px,linear-gradient(#c8ae73,#c8ae73) top right/12px 2px,linear-gradient(#c8ae73,#c8ae73) top right/2px 12px,linear-gradient(#c8ae73,#c8ae73) bottom left/12px 2px,linear-gradient(#c8ae73,#c8ae73) bottom left/2px 12px,linear-gradient(#c8ae73,#c8ae73) bottom right/12px 2px,linear-gradient(#c8ae73,#c8ae73) bottom right/2px 12px;background-repeat:no-repeat;
+}
+#selectScreen .prep-field #mugicSlots .has-card-image>.card-remote-image{object-fit:contain}
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots)>button:hover,#selectScreen .prep-field :is(#mugicSlots,#fieldSlots)>button.drag-over,#selectScreen #deckCards>button:hover{border-color:var(--gold);box-shadow:0 0 12px #e4c76e44}
+#selectScreen #deckCards{container-type:size;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);justify-items:center;align-items:center;gap:5px;overflow:auto}
+#selectScreen #deckCards>button{width:min(100%,calc((50cqh - 8px)*63/88));height:auto;aspect-ratio:63/88;min-height:0}
+@media(max-width:900px){#selectScreen #deckCards{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#selectScreen #deckCards>button{width:min(100%,calc((33.33cqh - 8px)*63/88))}}
+#selectScreen .prep-field :is(#mugicSlots,#fieldSlots)[hidden]{display:none!important}
