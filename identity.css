@@ -386,3 +386,18 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 .hand-zone{flex-basis:clamp(300px,44vh,430px)}
 .attack-slot{flex:0 0 clamp(132px,14.5vw,178px)}
 .actions{align-items:flex-start;overflow-y:hidden}
+
+/* Tela de configuração */
+#configScreen{background-image:radial-gradient(ellipse at 50% 30%,#1a2432cc,#070a0de8 75%),url("./arena-premium.webp");background-size:cover;background-position:center;border:1px solid #313942}
+.config-body h2{font-size:clamp(28px,4vw,52px);letter-spacing:-.03em;text-transform:none;color:#fff}
+#modeCards{gap:16px}
+#modeCards button{background:linear-gradient(160deg,#1c242eeb,#10151cd9);border:1px solid #39434f;border-radius:10px;padding:26px 16px;transition:transform .15s,border-color .15s}
+#modeCards button:hover{transform:translateY(-3px);border-color:#8a7a45}
+#modeCards button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(160deg,#2b2a1fee,#17150ed9);box-shadow:0 0 0 1px var(--gold),0 18px 40px #0008}
+#modeCards svg{height:clamp(90px,20vh,190px);max-width:230px}
+#modeCards strong{letter-spacing:-.02em}
+#modeCards button[aria-pressed=true] strong{color:var(--gold)}
+#modeCards small{color:#aeb8c2;font-size:14px}
+.config-rules{gap:10px}
+.config-rules>div:not([hidden]){background:#141a22d9;border:1px solid #333d49;border-radius:8px;padding:12px 16px}
+.config-footer{background:transparent}
