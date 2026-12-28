@@ -218,14 +218,35 @@ function touchDrag(el,item){
  });
 }
 
+const libraryTribes=new Set(),libraryElements=new Set();
+const tribeFilters=[['OverWorld','🛡️','#449cff'],['UnderWorld','🔥','#f04c55'],['Danian','🐜','#48c979'],['Mipedian','🐉','#eac34d'],["M'arrillian",'🌊','#a67ae9'],['Tribeless','◆','#a1a1aa']];
+const elementFilters=[['fogo','🔥','#ff794b'],['agua','💧','#49b5f5'],['ar','🌪️','#d8e2ec'],['terra','⛰️','#b6a27d']];
+function renderLibraryFilters(){
+ let panel=$('libraryFilters');
+ if(!panel){panel=document.createElement('div');panel.id='libraryFilters';$('librarySearch').after(panel)}
+ panel.hidden=category!=='creature';panel.replaceChildren();
+ if(panel.hidden)return;
+ for(const [options,active,label] of [[tribeFilters,libraryTribes,'Tribo'],[elementFilters,libraryElements,'Elementos']]){
+  const row=document.createElement('div');row.setAttribute('role','group');row.setAttribute('aria-label',label);row.style.cssText='display:grid;grid-template-columns:repeat('+options.length+',minmax(0,1fr));gap:4px;margin:3px 0';
+  for(const [key,icon,color] of options){const b=document.createElement('button');b.type='button';b.textContent=icon;b.title=localizedTerm(key);b.setAttribute('aria-label',localizedTerm(key));b.setAttribute('aria-pressed',String(active.has(key)));b.style.cssText='min-width:0;min-height:0;padding:0;aspect-ratio:1;max-height:36px;border:1px solid '+(active.has(key)?color:'#343941')+';background:'+(active.has(key)?color+'33':'#191d23')+';color:'+color+';font-size:17px;border-radius:4px';b.onclick=()=>{if(active.has(key))active.delete(key);else active.add(key);$('wheel').scrollTop=0;library();$('libraryFilters').querySelectorAll('button')[options===tribeFilters?options.findIndex(x=>x[0]===key):tribeFilters.length+options.findIndex(x=>x[0]===key)]?.focus()};row.append(b)}
+  panel.append(row)
+ }
+}
+function matchesLibraryFilters(id){
+ if(category!=='creature')return true;
+ const c=creatures[Number(id)];
+ return !!c&&(!libraryTribes.size||libraryTribes.has(c.tribe))&&[...libraryElements].every(e=>(c.elements||[]).includes(e));
+}
+
 function library(){
+ renderLibraryFilters();
  $('prepTabs').replaceChildren();
  for(const [key,name,icon] of tabs){const b=document.createElement('button');b.innerHTML=categoryGlyph(icon)+name;b.setAttribute('aria-pressed',String(category===key));b.onclick=()=>{category=key;selected=null;$('librarySearch').value='';$('wheel').scrollTop=0;library();prepView(key==='gear'||key==='creature'?'formation':key)};$('prepTabs').append(b)}
  $('libraryTitle').textContent=tabs.find(t=>t[0]===category)[1];
  const list=category==='creature'?creatures.map((c,i)=>[String(i),c.name,c.icon,'Energia '+c.energy+(c.role?' • '+localizedTerm(c.role):'')+(c.ability?' • '+c.ability.name+' • '+localizedText(c.ability.description):'')]):Object.entries(category==='gear'?gearCatalog:category==='field'?arenaCatalog:category==='attack'?attacks:mugicCatalog).map(([id,c])=>[id,c.name,category==='gear'?(c.icon||'⚔'):category==='field'?(c.icon||'▤'):category==='attack'?'✦':'♫',category==='attack'?(localizedText(c.description)||'Dano base '+(c.baseDamage??c.damage??0)):category==='mugic'?'Custo '+c.cost+(c.description?' • '+localizedText(c.description):''):(localizedText(c.description)||(category==='gear'?(c.damage?'Dano +'+c.damage:c.energy?'Energia +'+c.energy:c.reduction?'Redução '+c.reduction:c.charges?'Cargas +'+c.charges:'Equipamento'):'') )]);
- const fold=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');const query=fold($('librarySearch').value.trim());const matches=(name,detail)=>!query||query.split(/\s+/).every(q=>fold(name+' '+detail).includes(q));$('libraryCount').textContent=list.filter(x=>x[0]!=='none'&&matches(x[1],x[3])).length+' cartas';const scroll=$('wheel').scrollTop;$('wheel').replaceChildren();
+ const fold=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');const query=fold($('librarySearch').value.trim());const matches=(name,detail)=>!query||query.split(/\s+/).every(q=>fold(name+' '+detail).includes(q));$('libraryCount').textContent=list.filter(x=>x[0]!=='none'&&matchesLibraryFilters(x[0])&&matches(x[1],x[3])).length+' cartas';const scroll=$('wheel').scrollTop;$('wheel').replaceChildren();
  for(const [id,name,icon,detail] of list){
-  if(!matches(name,detail))continue;
+  if(!matchesLibraryFilters(id)||!matches(name,detail))continue;
   const b=document.createElement('button');b.dataset.category=category;b.draggable=true;if(category==='creature'){const c=creatures[Number(id)];b.title=c.ability?c.ability.name+': '+localizedText(c.ability.description):detail}else if(category==='gear'||category==='field'||category==='mugic'){b.title=detail}b.innerHTML=artMark(category==='creature'?creatures[Number(id)].id:id,icon)+'<strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small>';b.setAttribute('aria-pressed',String(category==='attack'?chosenAttacks.includes(id):selected?.type===category&&selected?.id===id));const item={type:category,id};
   bindCard(b,item,()=>openCardDetail(item.type,item.id));$('wheel').append(b)
  }$('wheel').scrollTop=scroll;
