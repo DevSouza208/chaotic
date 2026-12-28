@@ -79,3 +79,12 @@ Total padrão: 71 criaturas, 91 ataques, 67 equipamentos, 65 magias e 63 localiz
 - Transferência de cargas: movimento atômico de uma carga do rival vivo para o usuário. Ataques podem exigir e gastar cargas próprias.
 
 O bot considera cura por drenagem e retaliação ao selecionar ataques. A versão do catálogo online foi atualizada para 35. Total: 91 criaturas, 111 ataques, 87 equipamentos, 85 magias, 83 localizações = 457 cartas jogáveis. Teste expansion35-smoke.mjs valida cada nova carta, interações de borda e 100 duelos mistos. Balanceamento provisório e multiplayer real ainda não retestado.
+
+## Etapa 10 — fadiga e recuperação (0.0.36)
+
+80 novas cartas autorais em expansion36.js (16 por categoria), com dois estados temporários adicionais:
+- Fadiga reduz o dano causado por ataques, antes de defesa e barreira; não reduz dano mágico. Expira após as ações da criatura afetada e pode ser removida por purificação. Imunidade e condições de ataque próprias.
+- Recuperação cura energia ao final de cada ação própria, incluindo a ação que a aplica ao próprio usuário; respeita o máximo de energia. Reaplicações iguais renovam duração, intensidade mais forte substitui a mais fraca. Contra-cartas podem remover a recuperação.
+- Ambos os estados funcionam nos confrontos online resolvidos pelo host, são serializáveis e aparecem na interface de batalha. O bot considera os efeitos táticos.
+
+Total padrão: 107 criaturas, 127 ataques, 103 equipamentos, 101 magias e 99 localizações = 537 cartas jogáveis. Teste expansion36-smoke.mjs valida individualmente as 80 cartas, duração, imunidade, limite de cura, purificação, e 100 duelos mistos. Balanceamento experimental e multiplayer real ainda pendente.

@@ -1,6 +1,6 @@
 import {roomRequest,roomCode} from './online.js?v=20';
-import {createTeamBattle} from './teams.js?v=35';
-import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor} from './equipment.js?v=35';
+import {createTeamBattle} from './teams.js?v=36';
+import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor} from './equipment.js?v=36';
 import {loadCatalog} from './catalog.js';
 import {originalAttacks,originalAttackIds} from './original-attacks.js?v=26';
 import {originalCreatures} from './original-creatures.js?v=27';
@@ -9,12 +9,13 @@ import {creatures32,attacks32} from './expansion32.js?v=32';
 import {creatures33,attacks33} from './expansion33.js?v=34';
 import {creatures34,attacks34} from './expansion34.js?v=34';
 import {creatures35,attacks35} from './expansion35.js?v=35';
+import {creatures36,attacks36} from './expansion36.js?v=36';
 import {startCardImages} from './card-images.js?v=33';
 const loaded=loadCatalog();
-const builtInCreatures=[...originalCreatures,...expansionCreatures,...creatures32,...creatures33,...creatures34,...creatures35];
-const creatures=[...builtInCreatures,...loaded.creatures.filter(c=>!builtInCreatures.some(x=>x.id===c.id))],attacks={...originalAttacks,...expansionAttacks,...attacks32,...attacks33,...attacks34,...attacks35,...loaded.attacks};
+const builtInCreatures=[...originalCreatures,...expansionCreatures,...creatures32,...creatures33,...creatures34,...creatures35,...creatures36];
+const creatures=[...builtInCreatures,...loaded.creatures.filter(c=>!builtInCreatures.some(x=>x.id===c.id))],attacks={...originalAttacks,...expansionAttacks,...attacks32,...attacks33,...attacks34,...attacks35,...attacks36,...loaded.attacks};
 const $=id=>document.getElementById(id);
-import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=35';
+import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=36';
 let net=null,onlineConfig=false;
 let state,chosenFields=[],pool=[],rolling=false,fieldBag=[],lastField=null,botTimer=null;
 function allowed(a,f,id){return !blockers(a,f,state.enemy,state,id).length}
@@ -24,7 +25,7 @@ function scheduleBot(){clearTimeout(botTimer);const epoch=boardEpoch;botTimer=se
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function artMark(id,icon){return '<span class="card-image-icon" data-card-image="'+esc(id||'')+'">'+esc(icon||'◆')+'</span>'}
 function artNode(el,id){if(id)el.dataset.cardImage=String(id)}
-function statusText(f){return [f.fear?'Medo ('+f.fear+')':'',f.magicLock>0?'Magias bloqueadas ('+f.magicLock+')':'',f.barrier>0?'Barreira '+f.barrier:'',f.corrosionTurns>0?'Corrosão '+f.corrosion+' × '+f.corrosionTurns:'',f.ruptureTurns>0?'Ruptura +'+f.rupture+' × '+f.ruptureTurns:''].filter(Boolean).join(' • ')||'Sem efeitos ativos'}
+function statusText(f){return [f.fear?'Medo ('+f.fear+')':'',f.magicLock>0?'Magias bloqueadas ('+f.magicLock+')':'',f.barrier>0?'Barreira '+f.barrier:'',f.corrosionTurns>0?'Corrosão '+f.corrosion+' × '+f.corrosionTurns:'',f.ruptureTurns>0?'Ruptura +'+f.rupture+' × '+f.ruptureTurns:'',f.fatigueTurns>0?'Fadiga -'+f.fatigue+' × '+f.fatigueTurns:'',f.recoveryTurns>0?'Recuperação +'+f.recovery+' × '+f.recoveryTurns:''].filter(Boolean).join(' • ')||'Sem efeitos ativos'}
 function render(){initDecks(state,attacks);$('teamStatus').textContent=state.teamMode?'Equipe: '+state.allies.filter(f=>f.hp>0).length+'/'+state.allies.length+' • Adversário: '+state.enemies.filter(f=>f.hp>0).length+'/'+state.enemies.length:'';$('result').hidden=!state.over;$('resultTitle').textContent=state.over?(state.player.hp?'Vitória!':'Derrota!'):'';$('location').textContent=fields[state.field]+' • Turno '+state.turn;$('fighters').innerHTML=[state.player,state.enemy].map((f,i)=>'<article class="'+(i?'enemy':'')+'"><div class="portrait">'+artMark(f.id,f.icon)+'</div><small>'+esc(f.tribe)+(f.role?' • '+esc(f.role):'')+'</small><h2>'+esc(f.name)+'</h2><div class="bar"><i style="width:'+100*f.hp/f.max+'%"></i></div><p>Energia '+f.hp+'/'+f.max+' · Mugic '+f.charges+'</p><small>'+((!i||f.gearRevealed)?esc(gearCatalog[f.gear]?.name||'Sem equipamento')+(f.gearShieldUsed?' (usado)':''):'Equipamento oculto')+'</small><small>Coragem '+effectiveStat(f,'courage',state)+' · Poder '+effectiveStat(f,'power',state)+' · Sabedoria '+effectiveStat(f,'wisdom',state)+' · Velocidade '+effectiveStat(f,'speed',state)+'</small><p>'+ esc(statusText(f))+'</p>'+ (f.ability?'<small class="ability-battle" title="'+esc(f.ability.description)+'">'+esc(f.ability.name)+'</small>':'')+'</article>').join('');document.querySelector('#battleScreen .arena').dataset.field=state.field;
 $('actions').replaceChildren();$('mugicBar').replaceChildren();$('combatControls').replaceChildren();
 function button(parent,id,title,enabled,cls){const b=document.createElement('button');b.disabled=!enabled||state.over||state.combatSide!==mySide();b.textContent=title;b.className=cls||'';b.onclick=()=>turn(id);parent.append(b);return b}
@@ -41,7 +42,7 @@ $('log').textContent=state.log.join('\n');$('log').style.whiteSpace='pre-line'}
 let roster=[],selected=null,category='creature',chosenAttacks=[];
 const deckLimit=()=>Math.min(12,Object.keys(attacks).length);
 const shuffleList=items=>{const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out};
-function suggestedDeck(){const newIds=[...originalAttackIds,...Object.keys(expansionAttacks),...Object.keys(attacks32),...Object.keys(attacks33),...Object.keys(attacks34),...Object.keys(attacks35)],all=shuffleList([...newIds,...Object.keys(attacks).filter(id=>!newIds.includes(id))]),elements=new Set(roster.flatMap(x=>x.creature?.elements||[]));return all.map(id=>({id,score:(attacks[id].conditions||[]).every(([k,v])=>k!=='element'||elements.has(v))?2:0})).sort((a,b)=>b.score-a.score).slice(0,deckLimit()).map(x=>x.id)}
+function suggestedDeck(){const newIds=[...originalAttackIds,...Object.keys(expansionAttacks),...Object.keys(attacks32),...Object.keys(attacks33),...Object.keys(attacks34),...Object.keys(attacks35),...Object.keys(attacks36)],all=shuffleList([...newIds,...Object.keys(attacks).filter(id=>!newIds.includes(id))]),elements=new Set(roster.flatMap(x=>x.creature?.elements||[]));return all.map(id=>({id,score:(attacks[id].conditions||[]).every(([k,v])=>k!=='element'||elements.has(v))?2:0})).sort((a,b)=>b.score-a.score).slice(0,deckLimit()).map(x=>x.id)}
 function renderDeck(){ $('deckStatus').textContent=chosenAttacks.length+' / '+deckLimit()+' ataques';$('deckCards').replaceChildren();for(const id of chosenAttacks){const a=attacks[id];if(!a)continue;const b=document.createElement('button');b.title='Remover '+a.name;artNode(b,id);b.innerHTML='<strong>'+esc(a.name)+'</strong><small>'+esc(a.baseDamage??a.damage??0)+' dano base • ×</small>';b.onclick=()=>{chosenAttacks=chosenAttacks.filter(k=>k!==id);formation();library()};$('deckCards').append(b)}}
 
 const handSize=document.createElement('select');for(const n of [3,4,5])handSize.add(new Option(n+' cartas na mão',n));handSize.value='4';const handLabel=document.createElement('label');handLabel.textContent='Tamanho da mão ';handLabel.append(handSize);$('handConfig').append(handLabel);
@@ -100,7 +101,7 @@ $('configBack').onclick=()=>net?leaveOnline():screen(onlineConfig?'online':'home
 
 
 // Private rooms: host resolves the game, guest submits versioned commands.
-function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return '35-'+(h>>>0).toString(16)}
+function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return '36-'+(h>>>0).toString(16)}
 function mySide(){return net&&!net.host?1:0}
 function notice(msg){$('onlineNotice').hidden=!msg;$('onlineNotice').textContent=msg||''}
 function onlineStatus(msg){$('onlineStatus').textContent=msg}
