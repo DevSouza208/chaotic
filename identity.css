@@ -205,3 +205,58 @@ small{color:var(--muted)}
  #onlineScreen{padding:4px;gap:3px}#onlineEntry,#roomInfo{padding:8px;gap:5px}#joinCode{font-size:18px;padding:5px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Preparation: card-first layout, unified action dock. */
+#selectScreen{gap:8px}
+#selectScreen>.nav{border:0;border-bottom:1px solid #292d34;border-radius:0;background:transparent;padding:4px 8px;min-height:42px}
+#selectScreen>.nav #backHome{background:transparent;border-color:transparent;padding-left:0}
+#selectScreen>.nav #quickSetup{background:#1a1d21;border-color:#383c41}
+#prepMode{color:#c9cdd2;letter-spacing:.09em}
+#selectScreen .prep-layout{grid-template-columns:clamp(62px,5.8vw,88px) clamp(154px,19vw,275px) minmax(0,1fr);gap:8px}
+#selectScreen .prep-layout>nav{background:#0d1014;border-color:#242930;padding:5px;gap:3px}
+#selectScreen .prep-layout>nav button{min-height:clamp(46px,10vh,80px);color:#b6bdc7;font-size:clamp(10px,1.1vw,13px);border-radius:5px}
+#selectScreen .prep-layout>nav button[aria-pressed=true]{border-color:#524a34;color:var(--gold);background:linear-gradient(90deg,#312b1c,#191b1e);box-shadow:inset 2px 0 var(--gold)}
+#selectScreen .prep-library{background:#101318;border-color:#292e34;padding:10px;gap:7px}
+.library-heading{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:1px 0 3px;border-bottom:1px solid #292f36}
+#selectScreen .library-heading h3{border:0;padding:3px 0;letter-spacing:.06em;font-size:clamp(10px,1vw,13px)}
+#libraryCount{font-size:10px;color:#979fa9;white-space:nowrap}
+#selectScreen #librarySearch{border-color:#30353d;border-radius:4px;padding:8px;font-size:12px}
+#selectScreen .prep-library>button{border-color:transparent;background:#181c22;min-height:18px}
+#selectScreen #wheel{padding:5px 9px;gap:10px;scroll-snap-type:y proximity}
+#selectScreen #wheel button{position:relative;width:min(100%,clamp(120px,20vh,185px));min-height:0;aspect-ratio:63/88;scroll-snap-align:start;background:linear-gradient(0deg,#080b10 0%,transparent 67%),radial-gradient(ellipse at 50% 25%,#323b45,#161b23 70%);border:1px solid #3b424c;box-shadow:0 7px 18px #0004;padding:9px;justify-content:flex-end;gap:5px}
+#selectScreen #wheel button>span{position:absolute;top:19%;left:0;right:0;margin:auto;background:none;font-size:clamp(30px,6vh,58px);filter:saturate(.35);opacity:.8}
+#selectScreen #wheel button>strong{font-size:clamp(11px,1.15vw,16px);line-height:1.12}
+#selectScreen #wheel button>small{font-size:clamp(9px,.85vw,12px);text-align:center}
+#selectScreen #wheel button:hover,#selectScreen #wheel button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px #e4c76e45,0 8px 20px #0008}
+#selectScreen .prep-field{isolation:isolate;overflow:hidden;padding:8px 12px;background:#10141a;border-color:#292e34}
+#selectScreen .prep-field::before{inset:0;z-index:-2;mask-image:none;background:linear-gradient(0deg,#090c11 0%,#0c1013cc 30%,#11151ad9 70%,#101419 100%),url('./arena-premium.webp') center 62%/cover no-repeat;opacity:.65}
+#selectScreen .prep-field::after{content:"";position:absolute;inset:18% 3% 4%;z-index:-1;pointer-events:none;background:linear-gradient(#c4cbda0b 1px,transparent 1px),linear-gradient(90deg,#c4cbda0b 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse,#000,transparent 73%)}
+#selectScreen #prepViews{justify-content:center;background:#0e1115b0;border-bottom:1px solid #33373e;padding:4px 5px 8px;gap:8px}
+#selectScreen #prepViews button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px clamp(10px,2vw,30px);color:#b7bfc9;box-shadow:none}
+#selectScreen #prepViews button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold);background:linear-gradient(0deg,#e4c76e13,transparent)}
+#prepHint{flex:none;text-align:center;color:#aeb5c0;font-size:clamp(10px,.9vw,13px);padding:4px 0;margin:0}
+#selectScreen #formation{gap:clamp(5px,1.2vh,13px);padding:5px 10%;align-items:center}
+#selectScreen .formation-row{gap:clamp(10px,2vw,28px);flex:0 1 auto;height:32%;min-height:0}
+#selectScreen #formation[data-count="3"] .formation-row{height:45%}
+#selectScreen #formation[data-count="1"] .formation-row{height:100%}
+#selectScreen .formation-stack{height:100%;max-height:clamp(95px,20vh,220px);max-width:30%;aspect-ratio:63/88}
+#selectScreen #formation[data-count="3"] .formation-stack{max-height:clamp(105px,26vh,265px)}
+#selectScreen #formation[data-count="1"] .formation-stack{max-height:clamp(145px,41vh,330px);max-width:55%}
+#selectScreen .formation-slot{font-size:clamp(11px,1.05vw,16px);border-radius:5px;background:linear-gradient(0deg,#090c12,#222a34);box-shadow:0 10px 25px #0005;border-color:#525b66}
+#selectScreen .formation-slot small{font-size:clamp(9px,.85vw,12px);color:#a8b0ba}
+#selectScreen .formation-stack[data-filled="false"] .formation-slot{border:1px dashed #747b836e;background:linear-gradient(155deg,#20273188,#0b1118a8);box-shadow:0 12px 32px #0003}
+#selectScreen .formation-stack[data-filled="false"] .formation-slot span{font-size:clamp(23px,4.3vh,48px);line-height:1}
+#selectScreen .formation-slot:hover,#selectScreen .formation-slot.drag-over{border-color:var(--gold)}
+#selectScreen .prep-field #mugicSlots button,#selectScreen .prep-field #fieldSlots button{width:min(19%,clamp(80px,17vh,167px));box-shadow:0 8px 18px #0004;background:linear-gradient(0deg,#0d1118,#28313b)}
+#selectScreen .prep-field #fieldSlots button:only-child,#selectScreen .prep-field #mugicSlots button:only-child{width:min(46%,clamp(130px,29vh,240px))}
+#selectScreen .settings{border:0;border-top:1px solid #2c3139;background:#0e1116;justify-content:space-between;align-items:center;gap:9px;padding:7px 10px;border-radius:0}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.prep-progress{display:flex;gap:clamp(9px,2vw,32px);align-items:center;min-width:0}
+.prep-progress>div{display:flex;flex-direction:column;gap:4px;border-left:2px solid #49515c;padding-left:10px;min-width:0}
+.prep-progress>div[data-complete="true"]{border-color:var(--gold)}
+.prep-progress span{color:#a9b0ba;font-size:clamp(9px,.85vw,11px)}
+.prep-progress strong{color:#f2f4f7;font-size:clamp(12px,1.3vw,18px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prep-progress>div[data-complete="true"] strong{color:var(--gold)}
+#selectScreen .settings .primary{min-width:clamp(130px,19vw,235px);min-height:42px}
+@media(max-width:650px){#selectScreen .prep-layout{grid-template-columns:42px 90px minmax(0,1fr);gap:3px}#selectScreen .prep-layout>nav{padding:2px}#selectScreen .prep-layout>nav button{font-size:8px;min-height:37px}#selectScreen .prep-library{padding:4px;gap:4px}#libraryCount{display:none}#selectScreen #librarySearch{font-size:9px;padding:4px}#selectScreen #wheel{padding:2px;gap:5px}#selectScreen #wheel button{padding:4px}#selectScreen #wheel button>span{font-size:26px}#selectScreen #wheel button>strong{font-size:10px}#selectScreen #wheel button>small{font-size:8px}#selectScreen .prep-field{padding:3px}#selectScreen #prepViews{gap:2px;padding:3px}#selectScreen #prepViews button{font-size:9px;padding:4px}#prepHint{font-size:9px}#selectScreen #formation{padding:3px}#selectScreen .formation-row{gap:5px}#selectScreen .formation-slot{font-size:9px}#selectScreen .formation-slot small{font-size:8px}#selectScreen .settings{padding:4px;gap:4px}.prep-progress{gap:5px}.prep-progress>div{padding-left:4px;gap:2px}.prep-progress span{font-size:8px}.prep-progress strong{font-size:11px}#selectScreen .settings .primary{min-width:98px;min-height:32px;font-size:11px}}
+@media(max-height:500px){#selectScreen{gap:3px}#selectScreen>.nav{min-height:28px}#selectScreen .prep-library{padding:3px;gap:3px}#selectScreen .prep-layout>nav button{min-height:32px}#selectScreen #wheel button>span{font-size:22px}#selectScreen .formation-stack{max-height:100%}#selectScreen .settings .primary{min-height:29px}#selectScreen .settings{padding:3px 6px}#selectScreen #prepViews button{padding:3px 7px}#prepHint{padding:0}}
