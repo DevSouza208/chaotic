@@ -1202,3 +1202,8 @@ body[data-screen=board] header #prepMode{
 body:not(.holding-card) [data-card-draggable="true"]:hover:not(.card-dragging){position:relative;z-index:5;transform:translateY(-2px) scale(1.025);filter:brightness(1.10);box-shadow:0 0 0 1px #d6b66c,0 5px 14px #0008,0 0 12px #d6b66335}
 }
 @media(prefers-reduced-motion:reduce){[data-card-draggable="true"]{transition:none!important}body:not(.holding-card) [data-card-draggable="true"]:hover{transform:none!important}}
+
+/* Pulsing selection aura on the tactical board. */
+@keyframes perim-selection-glow{0%,100%{box-shadow:0 0 0 1px #e4c76e,0 0 8px #e4c76e66,inset 0 0 5px #e4c76e33}50%{box-shadow:0 0 0 2px #ffe6a0,0 0 20px #e4c76eaa,inset 0 0 9px #e4c76e55}}
+#strategyBoard .strategy-cell.chosen,#strategyBoard .strategy-cell.card-dragging,#strategyBoard .strategy-cell.card-drop-hover{border-color:#ffe09a!important;animation:perim-selection-glow 1.15s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){#strategyBoard .strategy-cell.chosen,#strategyBoard .strategy-cell.card-dragging,#strategyBoard .strategy-cell.card-drop-hover{animation:none!important;box-shadow:0 0 0 2px #e4c76e,0 0 12px #e4c76e88}}
