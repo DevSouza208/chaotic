@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {ART_BASE,manifestIds,cardImageUrl,fetchImageManifest} from './card-images.js';
+const ids=manifestIds({version:1,ids:['p27-nacre','p32-corrosive','../other','p27-nacre','DOP-135-232','https://example.com/image.webp']});
+assert.deepEqual([...ids],['p27-nacre','p32-corrosive']);
+assert.equal(cardImageUrl('p27-nacre',ids),ART_BASE+'p27-nacre.webp');
+assert.equal(cardImageUrl('DOP-135-232',ids),null);
+assert.equal(cardImageUrl('p28-none',ids),null);
+assert.equal((await fetchImageManifest(async()=>({ok:false}))).size,0);
+assert.equal((await fetchImageManifest(async()=>{throw Error('offline')})).size,0);
+assert.deepEqual([...await fetchImageManifest(async()=>({ok:true,json:async()=>({version:1,ids:['p27-nacre']})}))],['p27-nacre']);
+console.log('PASS manifesto, prefixo restrito, URL e fallback');
