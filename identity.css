@@ -1213,3 +1213,7 @@ body:not(.holding-card) [data-card-draggable="true"]:hover:not(.card-dragging){p
 .fighter-energy .energy-digit{display:inline-block;overflow:hidden;height:1em;line-height:1em;vertical-align:-.04em;width:.62em;text-align:center}
 .fighter-energy .energy-digit-track{display:block;line-height:1em}
 .fighter-energy .energy-digit-track>span{display:block;height:1em;line-height:1em}
+
+@keyframes perim-damage-flash{0%{filter:none}22%{filter:sepia(.8) saturate(3) hue-rotate(315deg) brightness(1.12)}100%{filter:none}}
+#fighters .portrait.damage-flash{animation:perim-damage-flash 220ms ease-out both}
+@media(prefers-reduced-motion:reduce){#fighters .portrait.damage-flash{animation:none}}
