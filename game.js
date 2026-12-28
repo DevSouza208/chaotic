@@ -34,11 +34,34 @@ function mugicCounterMark(f){
  const icons=Array.from({length:Math.min(peak,12)},(_,n)=>'<span class="mugic-heptagon'+(n<available?'':' spent')+'" aria-hidden="true"></span>').join('');
  return '<span class="mugic-counters" role="img" aria-label="'+label+'" title="'+label+'"><span class="mugic-counter-label">Mugic</span><span class="mugic-counter-icons">'+icons+'</span>'+(peak>12||peak===0?'<span class="mugic-counter-overflow">'+available+'/'+peak+'</span>':'')+'</span>';
 }
-function render(){initDecks(state,attacks);$('teamStatus').textContent=state.teamMode?'Equipe: '+state.allies.filter(f=>f.hp>0).length+'/'+state.allies.length+' • Adversário: '+state.enemies.filter(f=>f.hp>0).length+'/'+state.enemies.length:'';$('result').hidden=!state.over;$('resultTitle').textContent=state.over?(state.player.hp?'Vitória!':'Derrota!'):'';$('location').textContent=fields[state.field]+' • Turno '+state.turn;$('fighters').innerHTML=[state.player,state.enemy].map((f,i)=>{
+function animateFighterEnergy(el,f,previous){
+ const strong=el.querySelector('.fighter-energy strong'),bar=el.querySelector('.bar i');
+ el.dataset.fighterId=String(f.id);el.dataset.hp=String(f.hp);el.dataset.max=String(f.max);
+ if(!previous||previous.id!==String(f.id)||previous.max!==f.max||previous.hp===f.hp||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const from=previous.hp,to=f.hp,duration=420;
+ const old=String(from),next=String(to),length=Math.max(old.length,next.length);
+ strong.replaceChildren();strong.setAttribute('aria-label',to+'/'+f.max);
+ for(let i=0;i<length;i++){
+  const a=old.padStart(length,' ')[i],b=next.padStart(length,' ')[i];
+  const digit=document.createElement('span');digit.className='energy-digit';digit.setAttribute('aria-hidden','true');
+  if(a===b){digit.textContent=b}else{
+   const track=document.createElement('span');track.className='energy-digit-track';
+   const values=[a];if(a!==' '&&b!==' '){let n=Number(a);const step=to<from?-1:1;while(n!==Number(b)){n=(n+step+10)%10;values.push(String(n))}}else values.push(b);
+   if(to>from)values.reverse();
+   for(const v of values){const cell=document.createElement('span');cell.textContent=v===' '?'\u00a0':v;track.append(cell)}
+   digit.append(track);const offset=-(values.length-1)*100/values.length;
+   track.animate([{transform:'translateY('+(to<from?0:offset)+'%)'},{transform:'translateY('+(to<from?offset:0)+'%)'}],{duration,easing:'cubic-bezier(.2,.65,.3,1)',fill:'forwards'});
+  }strong.append(digit)
+ }
+ strong.append('/'+f.max);
+ setTimeout(()=>{if(strong.isConnected)strong.textContent=to+'/'+f.max},duration+20);
+ bar.animate([{width:(100*from/f.max)+'%'},{width:(100*to/f.max)+'%'}],{duration:500,easing:'ease-out'});
+}
+function render(){const previousEnergy=[...$('fighters').children].map(el=>({id:el.dataset.fighterId,hp:Number(el.dataset.hp),max:Number(el.dataset.max)}));initDecks(state,attacks);$('teamStatus').textContent=state.teamMode?'Equipe: '+state.allies.filter(f=>f.hp>0).length+'/'+state.allies.length+' • Adversário: '+state.enemies.filter(f=>f.hp>0).length+'/'+state.enemies.length:'';$('result').hidden=!state.over;$('resultTitle').textContent=state.over?(state.player.hp?'Vitória!':'Derrota!'):'';$('location').textContent=fields[state.field]+' • Turno '+state.turn;$('fighters').innerHTML=[state.player,state.enemy].map((f,i)=>{
  const stats=[['Coragem','courage'],['Poder','power'],['Sabedoria','wisdom'],['Velocidade','speed']];
  const gear=(!i||f.gearRevealed)?esc(gearCatalog[f.gear]?.name||'Sem equipamento')+(f.gearShieldUsed?' (usado)':''):'Equipamento oculto';
  return '<article class="'+(i?'enemy':'')+'"><div class="portrait">'+artMark(f.id,f.icon)+'</div><div class="fighter-info"><span class="fighter-side">'+(i?'Adversário':'Sua criatura')+'</span><h2>'+esc(f.name)+'</h2><div class="fighter-energy"><span>Energia <strong>'+f.hp+'/'+f.max+'</strong></span>'+mugicCounterMark(f)+'</div><div class="bar"><i style="width:'+100*f.hp/f.max+'%"></i></div><div class="fighter-stats">'+stats.map(([label,key])=>'<span><small>'+label+'</small><b>'+effectiveStat(f,key,state)+'</b></span>').join('')+'</div><div class="fighter-meta"><small>'+esc(localizedTerm(f.tribe))+(f.role?' • '+esc(localizedTerm(f.role)):'')+'</small><small>'+gear+'</small><small>'+esc(statusText(f))+'</small>'+(f.ability?'<small class="ability-battle" title="'+esc(localizedText(f.ability.description))+'">'+esc(f.ability.name)+'</small>':'')+'</div></div></article>';
- }).join('');[...$('fighters').children].forEach((el,index)=>{const f=index?state.enemy:state.player;const art=el.querySelector('.portrait');art.tabIndex=0;art.setAttribute('role','button');art.setAttribute('aria-label','Detalhes de '+f.name);bindCard(art,null,()=>creatureDetail(f),false);art.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();creatureDetail(f)}}});document.querySelector('#battleScreen .arena').dataset.field=state.field;
+ }).join('');[...$('fighters').children].forEach((el,index)=>{const f=index?state.enemy:state.player;animateFighterEnergy(el,f,previousEnergy[index]);const art=el.querySelector('.portrait');art.tabIndex=0;art.setAttribute('role','button');art.setAttribute('aria-label','Detalhes de '+f.name);bindCard(art,null,()=>creatureDetail(f),false);art.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();creatureDetail(f)}}});document.querySelector('#battleScreen .arena').dataset.field=state.field;
 $('actions').replaceChildren();$('mugicBar').replaceChildren();
 function button(parent,id,title,enabled,cls){const b=document.createElement('button');b.disabled=!enabled||state.over||state.combatSide!==mySide();b.textContent=title;b.className=cls||'';b.onclick=()=>turn(id);parent.append(b);return b}
 $('fieldEffect').textContent=localizedText(arenaCatalog[state.field]?.description);$('location').title=$('fieldEffect').textContent;
@@ -307,7 +330,7 @@ function start(field){const team=roster.map(x=>({...x,mugic:x.mugic??null}));con
 $('quickSetup').onclick=()=>{if(!catalogReady)return;const dialog=$('quickSetupDialog');dialog.returnValue='cancel';if(!dialog.open)dialog.showModal()};
 $('quickSetupDialog').addEventListener('close',()=>{if($('quickSetupDialog').returnValue!=='confirm'||!catalogReady||document.body.dataset.screen!=='select')return;const available=shuffleList(creatures);roster.forEach((x,i)=>{x.creature=available[i%available.length];x.gear='none';x.mugic=randomMugic()});chosenFields=shuffleList(Object.keys(arenaCatalog)).slice(0,fieldLimit());chosenAttacks=suggestedDeck();selected=null;formation();library()});
 $('prepRoomCopy').onclick=async()=>{if(net)try{await navigator.clipboard.writeText(net.code);notice('Código '+net.code+' copiado!')}catch{notice('Sala '+net.code)}};
-function screen(name){if(document.body.dataset.screen!==name&&activeCardDrag)clearCardDrag();if(name!=='select'&&$('quickSetupDialog').open)$('quickSetupDialog').close('cancel');for(const id of ['home','online','spectator','config','select','battle','roulette','board','initiative'])$(id+'Screen').hidden=id!==name;$('prepRoomCopy').hidden=!net;document.body.dataset.screen=name;window.scrollTo(0,0)}
+function screen(name){if(name!=='battle'&&document.body.dataset.screen==='battle')$('fighters').replaceChildren();if(document.body.dataset.screen!==name&&activeCardDrag)clearCardDrag();if(name!=='select'&&$('quickSetupDialog').open)$('quickSetupDialog').close('cancel');for(const id of ['home','online','spectator','config','select','battle','roulette','board','initiative'])$(id+'Screen').hidden=id!==name;$('prepRoomCopy').hidden=!net;document.body.dataset.screen=name;window.scrollTo(0,0)}
 function begin(){if(!catalogReady||$('start').disabled)return;if(net){readyOnline();return}if(rolling||chosenFields.some(v=>!v))return;pool=[...chosenFields.map(id=>({id,side:0})),...shuffleList(Object.keys(arenaCatalog)).slice(0,fieldLimit()).map(id=>({id,side:1}))];setupBoard()}
 $('play').onclick=()=>{if(!requireCatalog())return;onlineConfig=false;$('spectatorConfig').hidden=true;$('opponentType').textContent='Computador';renderModes();screen('config')};$('backHome').onclick=()=>{renderModes();screen('config')};$('start').onclick=begin;$('rematch').onclick=begin;$('change').onclick=()=>screen('select');$('finish').onclick=()=>net?leaveOnline():screen('home');$('leave').onclick=()=>{if(net){leaveOnline();return}if(state.over||confirm('Abandonar esta partida?'))screen('select')};screen('home');
 
