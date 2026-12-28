@@ -523,3 +523,17 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 #selectScreen #deckCards>button{width:min(100%,calc((50cqh - 8px)*63/88));height:auto;aspect-ratio:63/88;min-height:0}
 @media(max-width:900px){#selectScreen #deckCards{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#selectScreen #deckCards>button{width:min(100%,calc((33.33cqh - 8px)*63/88))}}
 #selectScreen .prep-field :is(#mugicSlots,#fieldSlots)[hidden]{display:none!important}
+
+/* Mugics: one compact horizontal row, including six-creature mode. */
+#selectScreen .prep-field #mugicSlots:not([hidden]){
+ --mugic-count:3;--mugic-gap:clamp(4px,1.1cqw,14px);
+ grid-template-columns:none;grid-template-rows:minmax(0,1fr);
+ grid-auto-flow:column;grid-auto-columns:max-content;place-content:center;align-items:center;
+ gap:var(--mugic-gap);
+}
+#selectScreen .prep-field #mugicSlots:has(>button:nth-child(6)){--mugic-count:6}
+#selectScreen .prep-field #mugicSlots:has(>button:only-child){--mugic-count:1}
+#selectScreen .prep-field #mugicSlots:not([hidden])>button:nth-child(n){
+ grid-column:auto;width:min(190px,calc((100cqh - 20px)*63/88),calc((100cqw - 16px - (var(--mugic-count) - 1)*var(--mugic-gap))/var(--mugic-count)));
+ max-width:none;aspect-ratio:63/88;font-size:clamp(8px,1.4cqw,14px);
+}
