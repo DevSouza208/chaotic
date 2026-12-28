@@ -1025,3 +1025,82 @@ body[data-screen=select] header #backHome{
 #selectScreen .prep-field #fieldSlots:has(>button:nth-child(4)):not(:has(>button:nth-child(5))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1*63/88),calc((100cqh - 8px - 3*var(--tile-gap))/4)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 3*var(--tile-gap))/4*63/88),calc((100cqh - 8px - 0*var(--tile-gap))/1))))}
 #selectScreen .prep-field #fieldSlots:has(>button:nth-child(5)):not(:has(>button:nth-child(6))){--tab-card-unit:min(240px,max(min(calc((100cqw - 8px - 0*var(--tile-gap))/1*63/88),calc((100cqh - 8px - 4*var(--tile-gap))/5)),min(calc((100cqw - 8px - 1*var(--tile-gap))/2*63/88),calc((100cqh - 8px - 2*var(--tile-gap))/3)),min(calc((100cqw - 8px - 2*var(--tile-gap))/3*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 3*var(--tile-gap))/4*63/88),calc((100cqh - 8px - 1*var(--tile-gap))/2)),min(calc((100cqw - 8px - 4*var(--tile-gap))/5*63/88),calc((100cqh - 8px - 0*var(--tile-gap))/1))))}
 @media(max-width:650px){#selectScreen .prep-field :is(#mugicSlots,#fieldSlots):not([hidden]){--tile-gap:5px}}
+
+/* Tactical field: compact sidebar and card-first board. */
+header #boardLeave{display:none}
+body[data-screen=board] header #boardLeave{
+ display:grid;place-items:center;width:34px;height:34px;padding:0;
+ background:#1d2126;border:1px solid #343a42;color:#f5f6f8;border-radius:5px;font-size:22px;line-height:1
+}
+body[data-screen=board] header #prepMode{
+ display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ color:#f0d68a;font-size:clamp(15px,1.7vw,22px);font-weight:800;letter-spacing:.07em;white-space:nowrap
+}
+#boardScreen:not([hidden]){
+ display:grid;grid-template-columns:clamp(140px,14vw,200px) minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr);gap:8px;border:0;background:transparent;overflow:hidden
+}
+#boardScreen .board-sidebar{
+ min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 9px;
+ border:1px solid #2b3038;border-radius:7px;background:#111419;overflow:auto;scrollbar-width:thin
+}
+#boardScreen #boardStatus{font-size:14px;line-height:1.35;color:#f2f3f5;overflow-wrap:anywhere}
+#boardScreen #phaseSteps{display:flex;flex-direction:column;gap:5px;padding:0}
+#boardScreen #phaseSteps span{flex:0 0 auto;text-align:left;padding:8px 9px;font-size:11px;line-height:1.2}
+#boardScreen #boardTeams{padding:0;display:flex;flex-direction:column;gap:8px;border-top:1px solid #2b3139;padding-top:12px;font-size:11px}
+#boardScreen #boardTeams span:first-child{color:#9bd2c8}
+#boardScreen #boardTeams span:last-child{color:#e4a0a4}
+#boardScreen #boardPass{margin-top:auto;font-size:12px;padding:9px 7px;border-color:#746343;color:#e9d08a;background:#2b271f}
+#strategyBoard{
+ --board-gap:8px;container-type:size;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ min-width:0;min-height:0;gap:var(--board-gap);padding:8px;
+ border:1px solid #30363d;border-radius:8px;overflow:hidden
+}
+#strategyBoard .strategy-mid{height:1px;flex:0 0 1px;margin:0}
+#strategyBoard .strategy-row{flex:1 1 0;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:var(--board-gap)}
+#strategyBoard .strategy-cell{
+ --board-card-width:min(240px,
+ calc((100cqh - 8px - var(--board-rows,4)*var(--board-gap))*63/88/var(--board-rows,4)),
+ calc((100cqw - 8px - (var(--board-cols,2) - 1)*var(--board-gap))/var(--board-cols,2)));
+ position:relative;flex:0 0 auto;width:var(--board-card-width);height:auto;max-width:none;max-height:none;
+ min-width:0;min-height:0;aspect-ratio:63/88;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ padding:0;border-width:1px;overflow:hidden;border-radius:5px
+}
+#strategyBoard .strategy-cell>.card-image-icon.has-card-image{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:grid;place-items:center
+}
+#strategyBoard .strategy-cell>.card-image-icon.has-card-image img{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:4px
+}
+#strategyBoard .strategy-cell:has(>.card-image-icon.has-card-image) .board-card-name{display:none}
+#strategyBoard .strategy-cell .board-card-name{padding:3px;line-height:1.15;font-size:clamp(8px,1.1vw,13px);overflow-wrap:anywhere;filter:none}
+#strategyBoard .strategy-cell .board-hp{
+ position:absolute;bottom:0;left:0;right:0;z-index:2;display:block;
+ text-align:center;color:#f3d77b;background:linear-gradient(transparent,#090b0ee8 28%);
+ padding:9px 2px 3px;font:750 clamp(9px,1.05vw,14px)/1.1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:.02em;pointer-events:none
+}
+#strategyBoard .strategy-cell.ally{border-color:#72a99d}
+#strategyBoard .strategy-cell.foe{border-color:#ae747d}
+#strategyBoard .strategy-cell.card-drop-ready{outline:2px solid #81bdb2;outline-offset:-2px}
+#strategyBoard .strategy-cell.card-drop-hover{outline:2px solid var(--gold)!important;outline-offset:-2px}
+@media(max-width:650px){
+ #boardScreen:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px}
+ #boardScreen .board-sidebar{padding:5px;gap:4px;display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #boardScreen #boardStatus{grid-column:1/-1;font-size:11px}
+ #boardScreen #phaseSteps{flex-direction:row;grid-column:1/-1;gap:3px}
+ #boardScreen #phaseSteps span{flex:1 1 0;padding:3px;text-align:center;font-size:9px}
+ #boardScreen #boardTeams{grid-column:1;flex-direction:row;flex-wrap:wrap;gap:5px;padding:0;border:0;font-size:9px}
+ #boardScreen #boardPass{grid-column:2;padding:4px;font-size:9px}
+ #strategyBoard{--board-gap:5px;padding:4px}
+ body[data-screen=board] header .hud-right small{display:none}
+ body[data-screen=board] header .hud-right{gap:5px}
+ body[data-screen=board] header #boardLeave{width:27px;height:27px;font-size:18px}
+}
+@media(max-height:500px) and (min-width:651px){
+ #boardScreen .board-sidebar{padding:6px;gap:5px}
+ #boardScreen #phaseSteps span{padding:4px}
+ #boardScreen #boardStatus{font-size:11px}
+ #boardScreen #boardTeams{padding-top:5px;gap:4px}
+ #strategyBoard{--board-gap:4px;padding:4px}
+}
