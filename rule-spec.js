@@ -6,8 +6,8 @@ const boolStates=new Set([...states,'fear']);
 const passives=new Set(['energy','charges','barrier','damage','reduction','regeneration','retaliation','guardReduction','magicDiscount','barrierPierce','fearImmune','corrosionImmune','ruptureImmune','fatigueImmune','recoveryImmune','sealImmune']);
 const fieldRules=new Set(['entryCharge','entryFear','entryCleanse','entryPurge','entryBarrier','entryCorrosion','entryRupture','entryFatigue','entryRecovery','entrySeal','magicCost','regeneration','hazard','damage','reduction','guardReduction','retaliation','barrierPierce']);
 const statuses=new Set(['corrosion','rupture','fatigue','recovery','seal']);
-const effects=new Set(['damage','heal','charge','fear','cleanse','purge','barrier','shatter','corrosion','rupture','fatigue','recovery','seal','dispelRecovery','boost','magicLock','modifyDiscipline','transferCharge','cooldownReduce','lifesteal','revealGear','shuffleDecks']);
-const noValue=new Set(['cleanse','purge','shatter','dispelRecovery','revealGear','shuffleDecks']);
+const effects=new Set(['damage','heal','charge','fear','cleanse','purge','barrier','shatter','corrosion','rupture','fatigue','recovery','seal','dispelRecovery','boost','magicLock','modifyDiscipline','temporaryStat','dispelStatBuffs','transferCharge','cooldownReduce','lifesteal','revealGear','shuffleDecks']);
+const noValue=new Set(['dispelStatBuffs','cleanse','purge','shatter','dispelRecovery','revealGear','shuffleDecks']);
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const number=(x,min=-1000,max=1000)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(x);
@@ -42,9 +42,9 @@ function effect(x,category){
  if(x.type==='damage'&&category==='attack'&&x.target!=='enemy')return false;
  if(x.type==='lifesteal'&&(category!=='attack'||x.target!=='self'))return false;
  if(['transferCharge','revealGear','shuffleDecks'].includes(x.type)&&x.target!=='enemy')return false;
- if(!noValue.has(x.type)&&!number(x.value,['charge','modifyDiscipline','boost'].includes(x.type)?-1000:0,x.type==='lifesteal'?1:1000))return false;
- if((statuses.has(x.type)||x.type==='boost')&&(!Number.isInteger(x.duration)||!number(x.duration,1,30)))return false;
- if(x.type==='modifyDiscipline'&&!stats.has(x.stat))return false;
+ if(!noValue.has(x.type)&&!number(x.value,['charge','modifyDiscipline','temporaryStat','boost'].includes(x.type)?-1000:0,x.type==='lifesteal'?1:1000))return false;
+ if((statuses.has(x.type)||x.type==='boost'||x.type==='temporaryStat')&&(!Number.isInteger(x.duration)||!number(x.duration,1,30)))return false;
+ if(['modifyDiscipline','temporaryStat'].includes(x.type)&&!stats.has(x.stat))return false;
  return true;
 }
 function passive(x){

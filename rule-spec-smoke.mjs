@@ -12,12 +12,12 @@ const fixture={cartas:[
  mk('test-bad','attacks',{base:20,ability:'Não suportada'}, {version:1,effects:[{type:'unknown',target:'enemy',value:10}]}),
 ]};
 globalThis.localStorage={getItem:key=>key==='perim-imported-catalog-v1'?JSON.stringify(fixture):null};
-const {importedCatalog,gearCatalog,mugicCatalog}=await import('./equipment.js?v=108');
-const {ruleSummary,importRuleSpec}=await import('./rule-spec.js?v=108');
+const {importedCatalog,gearCatalog,mugicCatalog}=await import('./equipment.js?v=109');
+const {ruleSummary,importRuleSpec}=await import('./rule-spec.js?v=109');
 assert.deepEqual(ruleSummary(importedCatalog),{structured:5,pending:2,unsupported:1,noText:0});
 assert.equal(importedCatalog.attacks['test-bad'].effects.length,0);
 assert.equal(importRuleSpec('mugic',{version:1,effects:[{type:'heal',target:'self',value:3,condition:{type:'notSupported'}}]},true).ruleState,'unsupported');
-const e=await import('./engine.js?v=108');
+const e=await import('./engine.js?v=109');
 const f=e.fighter(importedCatalog.creatures[0],'test-gear','test-magic'),enemy=e.fighter(importedCatalog.creatures[1],'none','test-unknown-magic');
 assert.equal(f.max,65);assert.equal(f.charges,1);assert.equal(f.courage,50);assert.equal(enemy.charges,3);
 const empty=e.fighter(importedCatalog.creatures[0],'none',null);assert.equal(empty.charges,0);

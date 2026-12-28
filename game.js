@@ -1,17 +1,17 @@
 import {roomRequest,roomCode} from './online.js?v=20';
-import {createTeamBattle} from './teams.js?v=108';
-import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor,catalogReady,importedCatalog} from './equipment.js?v=108';
+import {createTeamBattle} from './teams.js?v=109';
+import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor,catalogReady,importedCatalog} from './equipment.js?v=109';
 import {buildDeck} from './deck-builder.js?v=37';
-import {startCardImages} from './card-images.js?v=108';
+import {startCardImages} from './card-images.js?v=109';
 import {localizedTerm,localizedText,setupLocalization,initProvidedTranslations} from './localization-pt.js?v=90';
-import {ruleLabel,ruleSummary} from './rule-spec.js?v=108';
+import {ruleLabel,ruleSummary} from './rule-spec.js?v=109';
 initProvidedTranslations();
 const creatures=importedCatalog?.creatures??[],attacks=importedCatalog?.attacks??{};
 const $=id=>document.getElementById(id);
 function randomMugic(){const ids=Object.keys(mugicCatalog).filter(id=>mugicCatalog[id].ruleState==='structured');return ids.length?ids[Math.floor(Math.random()*ids.length)]:null}
 function requireCatalog(){if(catalogReady)return true;const status=document.querySelector('.card-image-import-status');if(status)status.textContent='Importe o catálogo completo de cartas para jogar.';$('cardImageImport')?.click();return false}
 
-import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=108';
+import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=109';
 let net=null,onlineConfig=false;
 let state,chosenFields=[],pool=[],rolling=false,fieldBag=[],lastField=null,botTimer=null;
 function allowed(a,f,id){return !blockers(a,f,state.enemy,state,id).length}
@@ -27,7 +27,7 @@ function categoryGlyph(icon){
 }
 function artMark(id,icon){return '<span class="card-image-icon" data-card-image="'+esc(id||'')+'">'+(['♫','▤','⚔'].includes(icon)?categoryGlyph(icon):esc(icon||'◆'))+'</span>'}
 function artNode(el,id){if(id)el.dataset.cardImage=String(id)}
-function statusText(f){return [f.fear?'Medo ('+f.fear+')':'',f.magicLock>0?'Magias bloqueadas ('+f.magicLock+')':'',f.barrier>0?'Barreira '+f.barrier:'',f.corrosionTurns>0?'Corrosão '+f.corrosion+' × '+f.corrosionTurns:'',f.ruptureTurns>0?'Ruptura +'+f.rupture+' × '+f.ruptureTurns:'',f.fatigueTurns>0?'Fadiga -'+f.fatigue+' × '+f.fatigueTurns:'',f.recoveryTurns>0?'Recuperação +'+f.recovery+' × '+f.recoveryTurns:'',f.sealTurns>0?'Selo de cura ('+f.sealTurns+')':''].filter(Boolean).join(' • ')||'Sem efeitos ativos'}
+function statusText(f){return [f.fear?'Medo ('+f.fear+')':'',f.magicLock>0?'Magias bloqueadas ('+f.magicLock+')':'',f.barrier>0?'Barreira '+f.barrier:'',f.corrosionTurns>0?'Corrosão '+f.corrosion+' × '+f.corrosionTurns:'',f.ruptureTurns>0?'Ruptura +'+f.rupture+' × '+f.ruptureTurns:'',f.fatigueTurns>0?'Fadiga -'+f.fatigue+' × '+f.fatigueTurns:'',f.recoveryTurns>0?'Recuperação +'+f.recovery+' × '+f.recoveryTurns:'',f.sealTurns>0?'Selo de cura ('+f.sealTurns+')':'',...(f.statMods||[]).map(m=>({speed:'Velocidade',power:'Poder',wisdom:'Sabedoria',courage:'Coragem'}[m.stat]||m.stat)+' '+(m.value>0?'+':'')+m.value+' × '+m.remaining)].filter(Boolean).join(' • ')||'Sem efeitos ativos'}
 function mugicCounterMark(f){
  const available=Math.max(0,Math.floor(Number(f.charges)||0)),peak=Math.max(available,Math.floor(Number(f.mugicPeak??2)||0));
  const label='Mugic: '+available+' de '+peak+' cargas disponíveis';
@@ -457,7 +457,7 @@ $('configBack').onclick=()=>net?leaveOnline():screen(onlineConfig?'online':'home
 
 
 // Private rooms: host resolves the game, guest submits versioned commands.
-function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return '96-'+(h>>>0).toString(16)}
+function catalogVersion(){const raw=JSON.stringify([creatures,attacks,gearCatalog,mugicCatalog,arenaCatalog]);let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);return '109-'+(h>>>0).toString(16)}
 function mySide(){return net&&!net.host?1:0}
 function notice(msg){$('onlineNotice').hidden=!msg;$('onlineNotice').textContent=msg||''}
 function onlineStatus(msg){$('onlineStatus').textContent=msg}

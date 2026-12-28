@@ -1,4 +1,4 @@
-# Motor de regras declarativas — alpha 0.0.108
+# Motor de regras declarativas — alpha 0.0.109
 
 O catálogo importado continua sendo os dados fornecidos localmente por cada jogador. Nenhuma descrição é interpretada automaticamente como código: regras para cartas próprias devem ser definidas explicitamente e revistas individualmente.
 
@@ -42,3 +42,13 @@ Exemplo fictício: ataque habilitado com energia abaixo de 40% ou quando o rival
 ```
 
 Teste: `node compound-rules-smoke.mjs`. Regra estruturalmente válida não implica que a descrição de uma carta tenha sido revisada individualmente.
+
+## Modificadores temporários de atributos
+
+O efeito `temporaryStat` permite aumentar ou reduzir um atributo de uma carta autoral por um número de ações do alvo. Exemplo fictício:
+
+```json
+{"version":1,"effects":[{"type":"temporaryStat","target":"enemy","stat":"speed","value":-12,"duration":2}]}
+```
+
+Os modificadores acumulam e expiram individualmente. A ação que aplica o efeito não conta para a duração. A condição de uso e a prévia de dano consideram o valor efetivo; a base não é sobrescrita. A limpeza `purge` remove modificadores negativos, e `dispelStatBuffs` remove os positivos. A interface mostra valor e duração. Atributos efetivos nunca ficam abaixo de zero. Teste: `node temporary-stats-smoke.mjs`.

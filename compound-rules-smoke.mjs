@@ -12,9 +12,9 @@ const fixture={cartas:[
  card('field-a','locations',{})
 ]};
 globalThis.localStorage={getItem:key=>key==='perim-imported-catalog-v1'?JSON.stringify(fixture):null};
-const {importedCatalog}=await import('./equipment.js?v=108');
-const {importRuleSpec}=await import('./rule-spec.js?v=108');
-const e=await import('./engine.js?v=108');
+const {importedCatalog}=await import('./equipment.js?v=109');
+const {importRuleSpec}=await import('./rule-spec.js?v=109');
+const e=await import('./engine.js?v=109');
 const f=e.fighter(importedCatalog.creatures[0],'none','spell-a'),t=e.fighter(importedCatalog.creatures[1],'none',null),s=e.createBattle(f,t,'field-a');
 const a=importedCatalog.attacks['strike-a'];
 assert.equal(a.ruleState,'structured');

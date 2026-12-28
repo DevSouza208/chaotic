@@ -1,12 +1,13 @@
-import {gearFor,mugicFor,mugicCatalog,arenaCatalog} from './equipment.js?v=108';
+import {gearFor,mugicFor,mugicCatalog,arenaCatalog} from './equipment.js?v=109';
 export const fields=Object.fromEntries(Object.entries(arenaCatalog).map(([id,a])=>[id,a.name]));
 export function passive(f,key,target=null,state=null){return [...(f.passives||[]),...(gearFor(f.gear).passives||[])].filter(p=>p.type===key&&(!p.condition||(target&&state&&conditionMet(p.condition,f,target,state)))).reduce((n,p)=>n+(Number(p.value)||0),0)}
-export function fighter(c,gear,mugic){const item=gearFor(gear),unit={...c,gear},max=Math.max(1,c.energy+(item.energy||0)+passive(unit,'energy')),charges=Math.max(0,Math.trunc((c.mugicCounters??0)+(item.charges||0)+passive(unit,'charges')));const stats=Object.fromEntries(['speed','power','wisdom','courage'].map(k=>[k,c[k]+(item.stats?.[k]||0)]));return {...c,...stats,max,hp:max,gear,mugic,charges,mugicPeak:Math.max(0,charges),fear:0,boost:0,boostTurns:0,cooldowns:{},lastDamage:0,extraMugic:item.extraMugic||null,extraMugicUsed:false,gearShieldUsed:false,magicLock:0,barrier:Math.min(20,(c.passives||[]).concat(item.passives||[]).filter(p=>p.type==='barrier').reduce((n,p)=>n+p.value,0)),corrosion:0,corrosionTurns:0,rupture:0,ruptureTurns:0,fatigue:0,fatigueTurns:0,recovery:0,recoveryTurns:0,seal:0,sealTurns:0}}
+export function fighter(c,gear,mugic){const item=gearFor(gear),unit={...c,gear},max=Math.max(1,c.energy+(item.energy||0)+passive(unit,'energy')),charges=Math.max(0,Math.trunc((c.mugicCounters??0)+(item.charges||0)+passive(unit,'charges')));const stats=Object.fromEntries(['speed','power','wisdom','courage'].map(k=>[k,c[k]+(item.stats?.[k]||0)]));return {...c,...stats,max,hp:max,gear,mugic,charges,mugicPeak:Math.max(0,charges),fear:0,statMods:[],boost:0,boostTurns:0,cooldowns:{},lastDamage:0,extraMugic:item.extraMugic||null,extraMugicUsed:false,gearShieldUsed:false,magicLock:0,barrier:Math.min(20,(c.passives||[]).concat(item.passives||[]).filter(p=>p.type==='barrier').reduce((n,p)=>n+p.value,0)),corrosion:0,corrosionTurns:0,rupture:0,ruptureTurns:0,fatigue:0,fatigueTurns:0,recovery:0,recoveryTurns:0,seal:0,sealTurns:0}}
 export function createBattle(player,enemy,field){return {player,enemy,field,arenaEntered:false,turn:1,over:false,log:['Duelo iniciado.']}}
-// Temporary field attributes are calculated rather than written to the creature.
+// Arena and temporary unit modifiers are calculated without changing the base attribute.
 export function effectiveStat(f,stat,s){
  const changes=arenaCatalog[s?.field]?.stats||[];
- return Math.max(0,(Number(f[stat])||0)+changes.filter(x=>x.stat===stat&&(!x.element||f.elements.includes(x.element))).reduce((n,x)=>n+x.value,0));
+ const temporary=(f.statMods||[]).filter(x=>x.stat===stat&&x.remaining>0).reduce((n,x)=>n+x.value,0);
+ return Math.max(0,(Number(f[stat])||0)+temporary+changes.filter(x=>x.stat===stat&&(!x.element||f.elements.includes(x.element))).reduce((n,x)=>n+x.value,0));
 }
 export function arenaRule(f,key,s,t=null){
  return (arenaCatalog[s?.field]?.rules||[]).filter(x=>x.type===key&&conditionMet(x.condition,f,t,s)).reduce((n,x)=>n+x.value,0);
@@ -44,7 +45,7 @@ export function conditionMet(c,f,t,state){if(!c)return true;
   if(!Number.isFinite(actual))return false;
   switch(c.operator){case 'lt':return actual<c.value;case 'lte':return actual<=c.value;case 'eq':return actual===c.value;case 'neq':return actual!==c.value;case 'gte':return actual>=c.value;case 'gt':return actual>c.value;default:return false}
  }
- if(['barrier','enemyBarrier','enemyCorrosion','enemyRupture','ownStatus','corrosion','rupture','fatigue','enemyFatigue','recovery','enemyRecovery','seal','enemySeal'].includes(c.type)){const other=c.type.startsWith('enemy'),u=other?t:f;if(!u)return false;const key=other?c.type.slice(5).toLowerCase():c.type;const active=key==='ownStatus'?Boolean(u.fear||u.magicLock||u.corrosionTurns||u.ruptureTurns||u.fatigueTurns||u.sealTurns):key==='barrier'?Boolean(u.barrier):Boolean(u[key+'Turns']);return active===c.value}if(c.type==='element')return f.elements.includes(c.element);if(c.type==='check')return effectiveStat(f,c.stat,state)>=c.value;if(c.type==='challenge')return !!t&&effectiveStat(f,c.stat,state)-effectiveStat(t,c.stat,state)>=c.value;if(c.type==='notElement')return !f.elements.includes(c.element);if(c.type==='elementsAtLeast')return new Set(f.elements).size>=c.value;if(c.type==='field')return state?.field===c.value;if(c.type==='fear')return Boolean(f.fear)===c.value;if(c.type==='hp')return f.hp/f.max<=c.value;return false}
+ if(['barrier','enemyBarrier','enemyCorrosion','enemyRupture','ownStatus','corrosion','rupture','fatigue','enemyFatigue','recovery','enemyRecovery','seal','enemySeal'].includes(c.type)){const other=c.type.startsWith('enemy'),u=other?t:f;if(!u)return false;const key=other?c.type.slice(5).toLowerCase():c.type;const active=key==='ownStatus'?Boolean(u.fear||u.magicLock||u.corrosionTurns||u.ruptureTurns||u.fatigueTurns||u.sealTurns||(u.statMods||[]).some(x=>x.value<0)):key==='barrier'?Boolean(u.barrier):Boolean(u[key+'Turns']);return active===c.value}if(c.type==='element')return f.elements.includes(c.element);if(c.type==='check')return effectiveStat(f,c.stat,state)>=c.value;if(c.type==='challenge')return !!t&&effectiveStat(f,c.stat,state)-effectiveStat(t,c.stat,state)>=c.value;if(c.type==='notElement')return !f.elements.includes(c.element);if(c.type==='elementsAtLeast')return new Set(f.elements).size>=c.value;if(c.type==='field')return state?.field===c.value;if(c.type==='fear')return Boolean(f.fear)===c.value;if(c.type==='hp')return f.hp/f.max<=c.value;return false}
 export function mugicBlockers(f,t,s,action='mugic'){
  const extra=action==='mugic:extra',id=extra?f.extraMugic:f.mugic;
  if(!id||!Object.hasOwn(mugicCatalog,id))return ['Magia inexistente'];
@@ -80,7 +81,7 @@ export function damageFor(a,f,target,state,defend=false,ignoreFirstShield=false,
  return n-Math.min(Math.max(0,n-pierce),target.barrier||0);
 }
 function grantBarrier(f,value,s){const before=f.barrier||0;f.barrier=Math.min(20,before+Math.max(0,value));if(f.barrier>before)s.log.unshift(f.name+' ganhou '+(f.barrier-before)+' de barreira.')}
-function purge(f){f.fear=0;f.magicLock=0;f.corrosion=f.corrosionTurns=f.rupture=f.ruptureTurns=f.fatigue=f.fatigueTurns=f.seal=f.sealTurns=0}
+function purge(f){f.statMods=(f.statMods||[]).filter(x=>x.value>=0);f.fear=0;f.magicLock=0;f.corrosion=f.corrosionTurns=f.rupture=f.ruptureTurns=f.fatigue=f.fatigueTurns=f.seal=f.sealTurns=0}
 function applyStatus(f,type,value,duration,t,s){if(passive(f,type+'Immune',t,s))return;const turns=type+'Turns';if(!f[turns]||f[type]<value){f[type]=value;f[turns]=duration}else if(f[type]===value)f[turns]=Math.max(f[turns],duration);s.log.unshift(f.name+' recebeu '+({corrosion:'corrosão',rupture:'ruptura',fatigue:'fadiga',recovery:'recuperação',seal:'selo de cura'}[type]||type)+'.')}
 function tickStatuses(s,f,t){
  if(f.corrosionTurns>0){const damage=Math.min(Math.max(0,f.hp-1),f.corrosion);if(damage){f.hp-=damage;s.log.unshift(f.name+' perdeu '+damage+' de energia por corrosão.')}if(!--f.corrosionTurns)f.corrosion=0}
@@ -91,13 +92,19 @@ function tickStatuses(s,f,t){
 }
 export function healingAmount(f,value){return f.hp>0&&!f.sealTurns?Math.max(0,Math.min(f.max-f.hp,Math.max(0,value))):0}
 function healEnergy(f,value){const amount=healingAmount(f,value);f.hp+=amount;return amount}
-function finishAction(s,f,t){f.fear=Math.max(0,f.fear-1);f.magicLock=Math.max(0,(f.magicLock||0)-1);if(f.hp>0){const before=f.hp;healEnergy(f,passive(f,'regeneration',t,s)+arenaRule(f,'regeneration',s,t)+(f.recoveryTurns?f.recovery:0));if(f.hp>before)s.log.unshift(f.name+' regenerou '+(f.hp-before)+' de energia.');const hazard=Math.min(Math.max(0,f.hp-1),Math.max(0,arenaRule(f,'hazard',s,t)));if(hazard){f.hp-=hazard;s.log.unshift(f.name+' perdeu '+hazard+' de energia pela localização.')}}tickStatuses(s,f,t);f.lastDamage=0;f.boostTurns=Math.max(0,f.boostTurns-1)}
+function finishAction(s,f,t){f.fear=Math.max(0,f.fear-1);f.magicLock=Math.max(0,(f.magicLock||0)-1);if(f.hp>0){const before=f.hp;healEnergy(f,passive(f,'regeneration',t,s)+arenaRule(f,'regeneration',s,t)+(f.recoveryTurns?f.recovery:0));if(f.hp>before)s.log.unshift(f.name+' regenerou '+(f.hp-before)+' de energia.');const hazard=Math.min(Math.max(0,f.hp-1),Math.max(0,arenaRule(f,'hazard',s,t)));if(hazard){f.hp-=hazard;s.log.unshift(f.name+' perdeu '+hazard+' de energia pela localização.')}}tickStatuses(s,f,t);f.lastDamage=0;f.boostTurns=Math.max(0,f.boostTurns-1);f.statMods=(f.statMods||[]).map(x=>({...x,remaining:x.remaining-1})).filter(x=>x.remaining>0)}
 function applyEffects(s,f,t,effects,magic,dealt=0){const log=x=>s.log.unshift(x);for(const x of effects){const subject=x.target==='self'?f:t;
  if(!magic&&x.type==='lifesteal'&&subject===f&&f.hp>0){const heal=healEnergy(f,Math.floor(dealt*Math.max(0,Math.min(1,x.value))));if(heal>0){log(f.name+' recuperou '+heal+' de energia por drenagem.')}}
  if(x.type==='transferCharge'&&f.hp>0&&t.hp>0){const amount=Math.min(t.charges,Math.max(0,x.value));if(amount){t.charges-=amount;f.charges+=amount;f.mugicPeak=Math.max(f.mugicPeak||0,f.charges);log(f.name+' transferiu '+amount+' carga(s) do rival.')}}
  if(x.type==='cooldownReduce'&&subject.hp>0){for(const k of Object.keys(subject.cooldowns))subject.cooldowns[k]=Math.max(0,subject.cooldowns[k]-Math.max(0,x.value));log(subject.name+' reduziu recargas existentes.')}
  if(subject.hp>0&&x.type==='barrier')grantBarrier(subject,x.value,s);
  if(subject.hp>0&&['corrosion','rupture','fatigue','recovery','seal'].includes(x.type))applyStatus(subject,x.type,x.value,x.duration,subject===f?t:f,s);
+ if(x.type==='temporaryStat'&&subject.hp>0&&x.value!==0){
+  const modifier={stat:x.stat,value:x.value,remaining:x.duration+(subject===f?1:0)};
+  subject.statMods=[...(subject.statMods||[]),modifier];
+  log(subject.name+' recebeu alteração temporária de '+({speed:'Velocidade',power:'Poder',wisdom:'Sabedoria',courage:'Coragem'}[x.stat]||x.stat)+' ('+(x.value>0?'+':'')+x.value+', '+x.duration+' ações).');
+ }
+ if(x.type==='dispelStatBuffs'){subject.statMods=(subject.statMods||[]).filter(x=>x.value<=0);log(subject.name+' perdeu os bônus temporários de atributos.');}
  if(x.type==='dispelRecovery'){subject.recovery=subject.recoveryTurns=0;log(subject.name+' perdeu a recuperação temporária.')}
  if(x.type==='shatter'){subject.barrier=0;log(subject.name+' perdeu sua barreira.')}
  if(x.type==='purge'){purge(subject);log(subject.name+' removeu os estados negativos.')}
@@ -155,7 +162,9 @@ export function chooseBotAction(s,attacks){
   if(x.type==='recovery'&&subject===f&&!f.recoveryTurns)return healingAmount(f,x.value*x.duration)*.7;
   if(x.type==='seal'&&subject===t&&!t.sealTurns&&!passive(t,'sealImmune',f,s))return t.hp<t.max*.8||t.recoveryTurns?8:3;
   if(x.type==='dispelRecovery'&&subject===t)return Math.min(t.max-t.hp,(t.recovery||0)*(t.recoveryTurns||0))*.7;
-  if(x.type==='purge'&&subject===f&&(f.fear||f.magicLock||f.corrosionTurns||f.ruptureTurns||f.fatigueTurns||f.sealTurns))return 10;
+  if(x.type==='purge'&&subject===f&&(f.fear||f.magicLock||f.corrosionTurns||f.ruptureTurns||f.fatigueTurns||f.sealTurns||(f.statMods||[]).some(m=>m.value<0)))return 10;
+  if(x.type==='temporaryStat'&&((subject===f&&x.value>0)||(subject===t&&x.value<0)))return Math.min(6,Math.abs(x.value)*.15*Math.min(3,x.duration));
+  if(x.type==='dispelStatBuffs'&&subject===t)return Math.min(8,(t.statMods||[]).filter(m=>m.value>0).reduce((n,m)=>n+m.value*.2,0));
   return 0;
  };
  const scoreAttack=id=>{const damage=damageFor(attacks[id],f,t,s,s.defending===0),dealt=Math.min(t.hp,damage);return damage+(attacks[id].effects||[]).filter(x=>conditionMet(x.condition,f,t,s)).reduce((n,x)=>n+scoreEffect(x)+(x.type==='lifesteal'&&x.target==='self'?healingAmount(f,Math.floor(dealt*x.value))*.85:0),0)-(dealt>0&&dealt<t.hp?Math.max(0,passive(t,'retaliation',f,s)+arenaRule(t,'retaliation',s,f))*.7:0)};
