@@ -417,3 +417,9 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 .formation-slot{position:absolute!important;inset:0;width:100%!important;height:100%!important}
 .formation-slot>.card-image-icon.has-card-image img{object-fit:contain!important}
 @media(max-height:760px){.formation-stack{width:min(230px,58%)!important}}
+
+/* Formação escala pelo tamanho do time */
+#formation[data-count="1"] .formation-stack{width:min(300px,68%)!important}
+#formation[data-count="3"] .formation-stack{width:min(168px,42%)!important}
+#formation[data-count="6"] .formation-stack{width:min(126px,30%)!important}
+.formation-row{flex:none}
