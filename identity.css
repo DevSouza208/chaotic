@@ -861,3 +861,24 @@ body[data-screen=select] header #backHome{
  body[data-screen=select] header #backHome{width:26px;height:26px;font-size:17px}
  #selectScreen .prep-actions #quickSetup,#selectScreen .prep-actions #prepRoomCopy{min-height:29px;padding:4px 8px;font-size:10px}
 }
+
+/* Unified card gestures: click to inspect, drag to use. */
+[data-card-draggable=true]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+[data-card-draggable=true]:active{cursor:grabbing}
+.card-dragging{opacity:.68}
+.drag-ghost.card-dragging{opacity:.93;pointer-events:none}
+.card-drop-ready{outline:1px dashed #9cbbd5;outline-offset:-2px}
+.card-drop-hover{outline:2px solid #e5ce83!important;outline-offset:-2px;box-shadow:0 0 14px #e5ce8350!important}
+#selectScreen .formation-stack.card-drop-ready{border-radius:6px}
+#selectScreen .formation-stack.card-drop-hover .formation-slot{border-color:var(--gold)!important}
+#selectScreen #formation .gear-under{pointer-events:auto;cursor:grab;z-index:4}
+#selectScreen #formation .gear-under:focus-visible{outline:2px solid var(--gold)}
+#battleScreen #fighters .portrait{cursor:pointer}
+#battleScreen .attack-card[data-playable=false],#battleScreen .mugic-card[data-playable=false]{opacity:.65;filter:saturate(.55)}
+#battleScreen .attack-card[data-playable=false]{border-color:#454a52;background:#171b22}
+#battleScreen .mugic-card[data-playable=false] .mugic-cost{color:#8792a2;background:#252832;border-color:#414553}
+#battleScreen .mugic-card[data-playable=false] .mugic-heptagon{background:#394154}
+#battleScreen #discardCount{padding:3px 7px;border:1px dashed #535a65;border-radius:4px}
+#battleScreen #discardCount.card-drop-hover{background:#3b2d20;color:#f1d68c}
+#strategyBoard .strategy-cell.card-drop-ready{border-color:#82b6b4}
+#strategyBoard .strategy-cell.card-drop-hover{border-color:var(--gold)!important}
