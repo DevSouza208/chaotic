@@ -1217,3 +1217,47 @@ body:not(.holding-card) [data-card-draggable="true"]:hover:not(.card-dragging){p
 @keyframes perim-damage-flash{0%{filter:none}22%{filter:sepia(.8) saturate(3) hue-rotate(315deg) brightness(1.12)}100%{filter:none}}
 #fighters .portrait.damage-flash{animation:perim-damage-flash 220ms ease-out both}
 @media(prefers-reduced-motion:reduce){#fighters .portrait.damage-flash{animation:none}}
+
+/* Unified battle card groups: attacks, equipped Mugics and gear. */
+#battleScreen .hand-zone,#battleScreen .hand-zone:has(#mugicBar:empty){grid-template-columns:minmax(0,1fr) clamp(66px,8vw,102px);grid-template-rows:auto minmax(0,1fr)}
+#battleScreen #actions[hidden],#battleScreen #mugicBar[hidden],#battleScreen #gearBar[hidden]{display:none!important}
+#battleScreen #actions,#battleScreen #mugicBar,#battleScreen #gearBar{
+ grid-column:1;grid-row:2;container-type:size;display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:safe center;
+ gap:8px;min-width:0;min-height:0;max-width:none;padding:3px 4px 5px;overflow-x:auto;overflow-y:hidden;border:0;scrollbar-width:thin
+}
+#battleScreen #actions .attack-slot{
+ flex:0 0 clamp(88px,min(250px,calc((100cqw - (var(--hand-count,4) - 1)*8px - 4px)/var(--hand-count,4)),calc((100cqh - 49px)*63/88 + 8px)),250px);
+}
+#battleScreen #mugicBar .support-card,#battleScreen #gearBar .support-card{
+ flex:0 0 clamp(96px,min(220px,calc((100cqw - (var(--hand-count,1) - 1)*8px - 4px)/var(--hand-count,1)),calc((100cqh - 54px)*63/88 + 8px)),220px);
+ width:auto;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:minmax(0,1fr) auto 16px;align-self:stretch;gap:3px;padding:3px;overflow:hidden;
+ border:1px solid #77648e;background:#201c2a;border-radius:6px
+}
+#battleScreen #gearBar .support-card{border-color:#7c7051;background:#24231e;cursor:pointer}
+#battleScreen .support-card .support-art{
+ grid-column:1/-1;grid-row:1;position:relative;inset:auto;width:100%;height:100%;min-height:0;
+ display:grid;place-items:center;overflow:hidden;background:#10131a;border-radius:3px
+}
+#battleScreen .support-card .support-art.has-card-image>.card-remote-image{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+#battleScreen .support-card .mugic-title{grid-column:1;grid-row:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;text-align:left;padding-left:2px}
+#battleScreen .support-card .mugic-cost{grid-column:2;grid-row:2;max-width:100%;font-size:10px;line-height:1.2;padding:2px;white-space:normal;border-radius:3px}
+#battleScreen #gearBar .support-card .mugic-cost{color:#e7cd80;background:#3b3220;border:1px solid #685c3c}
+#battleScreen .support-owner{grid-column:1/-1;grid-row:3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9b0b9;font-size:10px;text-align:left;padding:1px 2px}
+#battleScreen .gear-card[data-playable=false]{opacity:.65;filter:saturate(.55)}
+#battleScreen .support-empty{align-self:center;color:#9ca5b1;text-align:center}
+#battleScreen #handSwitch{grid-column:2;grid-row:2;min-width:0;align-self:center;display:flex;flex-direction:column;gap:8px}
+#battleScreen #handSwitch button{
+ min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ padding:9px 4px;background:#181c24;border:1px solid #444957;border-radius:7px;color:#ced7e4
+}
+#battleScreen #handSwitch button:hover{background:#232b37;border-color:#a58a50;color:var(--gold)}
+#battleScreen #handSwitch button>span{font-size:24px}
+#battleScreen #handSwitch .mugic-heptagon,#battleScreen #handSwitch .category-glyph{width:22px;height:22px}
+#battleScreen #handSwitch strong{font-size:12px}
+#battleScreen #handSwitch small{font-size:10px;color:#99a5b4}
+@media(max-width:650px){
+ #battleScreen .hand-zone,#battleScreen .hand-zone:has(#mugicBar:empty){grid-template-columns:minmax(0,1fr) 57px;gap:4px}
+ #battleScreen #handSwitch{gap:4px}#battleScreen #handSwitch button{padding:5px 2px;gap:3px}
+ #battleScreen #handSwitch strong{font-size:10px}#battleScreen #handSwitch small{font-size:9px}
+}
