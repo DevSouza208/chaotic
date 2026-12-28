@@ -1195,3 +1195,10 @@ body[data-screen=board] header #prepMode{
 .drag-ghost{transform:rotate(-6deg) scale(1.04);border-radius:6px;box-shadow:0 12px 24px #000b}
 .native-card-ghost{left:0;top:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#151a20;opacity:1}
 .native-card-ghost.drag-art-only>img{position:static!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}
+
+/* Subtle card hover feedback, without changing layout or drag targets. */
+@media(hover:hover) and (pointer:fine){
+[data-card-draggable="true"]{transition:transform 160ms ease,filter 160ms ease,box-shadow 160ms ease;transform-origin:center}
+body:not(.holding-card) [data-card-draggable="true"]:hover:not(.card-dragging){position:relative;z-index:5;transform:translateY(-2px) scale(1.025);filter:brightness(1.10);box-shadow:0 0 0 1px #d6b66c,0 5px 14px #0008,0 0 12px #d6b66335}
+}
+@media(prefers-reduced-motion:reduce){[data-card-draggable="true"]{transition:none!important}body:not(.holding-card) [data-card-draggable="true"]:hover{transform:none!important}}
