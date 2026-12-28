@@ -39,6 +39,7 @@ function animateFighterEnergy(el,f,previous){
  el.dataset.fighterId=String(f.id);el.dataset.hp=String(f.hp);el.dataset.max=String(f.max);
  if(!previous||previous.id!==String(f.id)||previous.max!==f.max||previous.hp===f.hp||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const from=previous.hp,to=f.hp,duration=420;
+ if(to<from)el.querySelector('.portrait')?.classList.add('damage-flash');
  const old=String(from),next=String(to),length=Math.max(old.length,next.length);
  strong.replaceChildren();strong.setAttribute('aria-label',to+'/'+f.max);
  for(let i=0;i<length;i++){
