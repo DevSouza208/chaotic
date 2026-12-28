@@ -401,3 +401,9 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 .config-rules{gap:10px}
 .config-rules>div:not([hidden]){background:#141a22d9;border:1px solid #333d49;border-radius:8px;padding:12px 16px}
 .config-footer{background:transparent}
+
+/* Formação: carta preenche o espaço */
+.formation-stack{width:min(320px,72%);max-width:320px;height:auto;max-height:none;aspect-ratio:63/88}
+.formation-slot>.card-image-icon.has-card-image img{object-fit:cover}
+.formation-slot:has(>.card-image-icon.has-card-image)>small{position:absolute;left:0;right:0;bottom:0}
+@media(max-height:700px){.formation-stack{width:min(240px,60%)}}
