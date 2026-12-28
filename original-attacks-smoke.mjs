@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {originalAttacks as cards} from './original-attacks.js';
+import {fighter,createBattle,blockers,damageFor,playHuman} from './engine.js?v=26';
+const creature={name:'Unidade de teste',tribe:'Teste',energy:100,elements:['terra','fogo','ar','agua'],courage:80,power:80,wisdom:80,speed:100};
+function run(id,{setup=()=>{},field='city',test,expected}={}){
+ const f=fighter(creature,'none','heal'),t=fighter({...creature,name:'Alvo',speed:70},'none','heal'),s=createBattle(f,t,field);
+ s.combatSide=0;s.deckLists={player:[id],enemy:['p26-pulse']};setup(f,t,s);
+ assert.equal(blockers(cards[id],f,t,s,id).length,0,id+' eligible');
+ assert.equal(damageFor(cards[id],f,t,s),expected,id+' damage preview');
+ const before=t.hp;assert(playHuman(s,0,id,cards));assert.equal(t.hp,before-expected,id+' applied damage');assert.equal(s.combatSide,1);test?.(f,t,s);console.log('PASS',id);
+}
+run('p26-pulse',{expected:14});
+run('p26-resonance',{expected:8,setup:f=>f.hp=70,test:f=>assert.equal(f.hp,80)});
+run('p26-signal',{expected:10,test:(_,t)=>assert.equal(t.speed,58)});
+run('p26-veil',{expected:9,test:(_,t)=>assert.equal(t.fear,2)});
+run('p26-recharge',{expected:7,test:f=>{assert.equal(f.charges,3);assert.equal(f.cooldowns['p26-recharge'],2)}});
+run('p26-steadfast',{expected:17,test:f=>assert.equal(f.courage,88)});
+run('p26-frenzy',{expected:26,setup:f=>f.fear=2,test:f=>assert.equal(f.fear,0)});
+run('p26-anchor',{expected:21,test:(_,t)=>assert.equal(t.power,72)});
+run('p26-thermal',{expected:31,field:'lava'});
+run('p26-slipstream',{expected:29});
+run('p26-rebound',{expected:24,setup:f=>{f.hp=45;f.lastDamage=12},test:f=>assert.equal(f.hp,51)});
+run('p26-tide',{expected:27,setup:f=>f.hp=70,test:f=>assert.equal(f.hp,75)});
+const f=fighter({...creature,elements:[]},'none','heal'),t=fighter(creature,'none','heal'),s=createBattle(f,t,'city');
+for(const id of ['p26-anchor','p26-thermal','p26-slipstream','p26-frenzy','p26-rebound'])assert(blockers(cards[id],f,t,s,id).length,id+' blocked');
+f.fear=1;assert(blockers(cards['p26-steadfast'],f,t,s,'p26-steadfast').length);
+assert.equal(damageFor(cards['p26-tide'],f,t,s),11);
+s.combatSide=0;s.deckLists={player:['p26-anchor'],enemy:['p26-pulse']};
+assert.equal(playHuman(s,0,'p26-anchor',cards),false);assert.equal(t.hp,100);assert.equal(s.turn,1);
+console.log('PASS: blocked conditions cannot consume a turn or inflict damage.');
