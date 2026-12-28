@@ -26,3 +26,11 @@ Nove equipamentos novos em original-equipment.js. O catálogo de equipamentos co
 Efeitos: energia/atributos, amplificador elemental, resistência elemental isolada, desafio de velocidade, defesa reforçada, carga e magia adicional de uso único, redução abaixo de 35% de energia, regeneração cumulativa e escudo que absorve somente o primeiro ataque que causaria dano. A prévia de dano não consome o escudo; seu estado é individual e persiste entre confrontos.
 
 Testes: node original-equipment-smoke.mjs; testes das etapas anteriores e fluxo de preparação/batalha. Resistência elemental agora reduz somente o componente correspondente, incluindo ataques multielementares. Os valores são experimentais e o teste multiplayer real continua pendente.
+
+## Etapa 4 — magias autorais (0.0.29)
+
+12 novas magias em original-magic.js. A magia é vinculada à criatura, com alvo próprio ou adversário conforme sua definição e custo em cargas. O host valida custo, condição, bloqueio e uso único de magia adicional antes de resolver. O painel de combate informa o motivo quando a magia está indisponível; a inspeção informa custo e efeito.
+
+Efeitos: cura, dano direto (não consome escudo de ataques), medo, limpeza, ganho/perda de atributos, drenagem de carga, impulso temporário e silenciamento de magias. Curas respeitam a energia máxima, imunidade ao medo permanece válida, e silenciamento termina depois de ações válidas, incluindo descarte. O bot verifica as mesmas restrições.
+
+Teste: node original-magic-smoke.mjs; regressões das etapas anteriores. Próxima etapa: efeitos próprios de localizações. Valores e imagens provisórios, sem teste multiplayer ao vivo nesta versão.
