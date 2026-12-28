@@ -430,3 +430,9 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 #formation[data-count="3"] .formation-stack{width:150px!important}
 #formation[data-count="6"] .formation-stack{width:108px!important}
 @media(max-height:820px){#formation[data-count="3"] .formation-stack{width:128px!important}#formation[data-count="6"] .formation-stack{width:92px!important}}
+
+/* Formação em flexbox: a linha manda na altura, a carta acompanha */
+#formation{display:flex!important;flex-direction:column;gap:10px;height:100%;min-height:0;padding:6px}
+.formation-row{display:flex!important;flex:1 1 0;min-height:0;justify-content:center;align-items:stretch;gap:12px;width:100%}
+.formation-stack{flex:0 1 auto;height:100%!important;width:auto!important;max-width:46%;aspect-ratio:63/88!important;margin:auto}
+#formation[data-count="1"] .formation-stack{max-width:min(320px,70%)}
