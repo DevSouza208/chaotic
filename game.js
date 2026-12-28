@@ -18,7 +18,13 @@ function turn(id){if(net){onlineAct('attack',{attack:id});return}if(rolling||!st
 function scheduleBot(){clearTimeout(botTimer);const epoch=boardEpoch;botTimer=setTimeout(()=>{if(net||epoch!==boardEpoch||$('battleScreen').hidden||state.over||state.combatSide!==1)return;if(playHuman(state,1,chooseBotAction(state,attacks),attacks)){render();if(state.over)resolveDuel()}},550)}
 
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function artMark(id,icon){return '<span class="card-image-icon" data-card-image="'+esc(id||'')+'">'+(icon==='♫'?'<span class="mugic-heptagon" aria-hidden="true"></span>':esc(icon||'◆'))+'</span>'}
+function categoryGlyph(icon){
+ if(icon==='♫')return '<span class="mugic-heptagon" aria-hidden="true"></span>';
+ if(icon==='▤')return '<span class="category-glyph category-glyph--field" aria-hidden="true"></span>';
+ if(icon==='⚔')return '<span class="category-glyph category-glyph--gear" aria-hidden="true"></span>';
+ return '<span>'+esc(icon||'◆')+'</span>';
+}
+function artMark(id,icon){return '<span class="card-image-icon" data-card-image="'+esc(id||'')+'">'+(['♫','▤','⚔'].includes(icon)?categoryGlyph(icon):esc(icon||'◆'))+'</span>'}
 function artNode(el,id){if(id)el.dataset.cardImage=String(id)}
 function statusText(f){return [f.fear?'Medo ('+f.fear+')':'',f.magicLock>0?'Magias bloqueadas ('+f.magicLock+')':'',f.barrier>0?'Barreira '+f.barrier:'',f.corrosionTurns>0?'Corrosão '+f.corrosion+' × '+f.corrosionTurns:'',f.ruptureTurns>0?'Ruptura +'+f.rupture+' × '+f.ruptureTurns:'',f.fatigueTurns>0?'Fadiga -'+f.fatigue+' × '+f.fatigueTurns:'',f.recoveryTurns>0?'Recuperação +'+f.recovery+' × '+f.recoveryTurns:'',f.sealTurns>0?'Selo de cura ('+f.sealTurns+')':''].filter(Boolean).join(' • ')||'Sem efeitos ativos'}
 function mugicCounterMark(f){
@@ -212,7 +218,7 @@ function touchDrag(el,item){
 
 function library(){
  $('prepTabs').replaceChildren();
- for(const [key,name,icon] of tabs){const b=document.createElement('button');b.innerHTML=key==='mugic'?'<span class="mugic-heptagon" aria-hidden="true"></span>'+name:'<span>'+icon+'</span>'+name;b.setAttribute('aria-pressed',String(category===key));b.onclick=()=>{category=key;selected=null;$('librarySearch').value='';$('wheel').scrollTop=0;library();prepView(key==='gear'||key==='creature'?'formation':key)};$('prepTabs').append(b)}
+ for(const [key,name,icon] of tabs){const b=document.createElement('button');b.innerHTML=categoryGlyph(icon)+name;b.setAttribute('aria-pressed',String(category===key));b.onclick=()=>{category=key;selected=null;$('librarySearch').value='';$('wheel').scrollTop=0;library();prepView(key==='gear'||key==='creature'?'formation':key)};$('prepTabs').append(b)}
  $('libraryTitle').textContent=tabs.find(t=>t[0]===category)[1];
  const list=category==='creature'?creatures.map((c,i)=>[String(i),c.name,c.icon,'Energia '+c.energy+(c.role?' • '+localizedTerm(c.role):'')+(c.ability?' • '+c.ability.name+' • '+localizedText(c.ability.description):'')]):Object.entries(category==='gear'?gearCatalog:category==='field'?arenaCatalog:category==='attack'?attacks:mugicCatalog).map(([id,c])=>[id,c.name,category==='gear'?(c.icon||'⚔'):category==='field'?(c.icon||'▤'):category==='attack'?'✦':'♫',category==='attack'?(localizedText(c.description)||'Dano base '+(c.baseDamage??c.damage??0)):category==='mugic'?'Custo '+c.cost+(c.description?' • '+localizedText(c.description):''):(localizedText(c.description)||(category==='gear'?(c.damage?'Dano +'+c.damage:c.energy?'Energia +'+c.energy:c.reduction?'Redução '+c.reduction:c.charges?'Cargas +'+c.charges:'Equipamento'):'') )]);
  const fold=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');const query=fold($('librarySearch').value.trim());const matches=(name,detail)=>!query||query.split(/\s+/).every(q=>fold(name+' '+detail).includes(q));$('libraryCount').textContent=list.filter(x=>x[0]!=='none'&&matches(x[1],x[3])).length+' cartas';const scroll=$('wheel').scrollTop;$('wheel').replaceChildren();
