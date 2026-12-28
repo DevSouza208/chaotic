@@ -18,7 +18,7 @@ import {creatures36,attacks36} from './expansion36.js?v=36';
 import {creatures37,attacks37} from './expansion37.js?v=37';
 import {creatures38,attacks38} from './expansion38.js?v=38';
 import {buildDeck} from './deck-builder.js?v=37';
-import {startCardImages} from './card-images.js?v=40';
+import {startCardImages} from './card-images.js?v=41';
 const loaded=loadCatalog();
 const builtInCreatures=[...originalCreatures,...expansionCreatures,...creatures32,...creatures33,...creatures34,...creatures35,...creatures36,...creatures37,...creatures38];
 const creatures=importedCatalog?importedCatalog.creatures:[...builtInCreatures,...loaded.creatures.filter(c=>!builtInCreatures.some(x=>x.id===c.id))],attacks=importedCatalog?importedCatalog.attacks:{...originalAttacks,...expansionAttacks,...attacks32,...attacks33,...attacks34,...attacks35,...attacks36,...attacks37,...attacks38,...loaded.attacks};
@@ -56,6 +56,33 @@ function renderDeck(){ $('deckStatus').textContent=chosenAttacks.length+' / '+de
 const handSize=document.createElement('select');for(const n of [3,4,5])handSize.add(new Option(n+' cartas na mão',n));handSize.value='4';const handLabel=document.createElement('label');handLabel.textContent='Tamanho da mão ';handLabel.append(handSize);$('handConfig').append(handLabel);
 $('field').replaceChildren(...Object.entries(arenaCatalog).map(([key,v])=>new Option(v.name,key)));
 const tabs=[['creature','Criaturas','♟'],['mugic','Mugics','♫'],['gear','Equip.','⚔'],['field','Locais','▤'],['attack','Ataques','✦']];
+
+function cardDetailData(type,id){
+ if(type==='creature'){const c=creatures[Number(id)];return c?{artId:c.id,icon:c.icon,name:c.name,rows:[['Tribo',c.tribe],['Energia',c.energy],['Coragem',c.courage],['Poder',c.power],['Sabedoria',c.wisdom],['Velocidade',c.speed],['Elementos',(c.elements||[]).join(', ')||'Nenhum'],['Habilidade',c.ability?c.ability.description:'']]}:null}
+ const catalog=type==='gear'?gearCatalog:type==='field'?arenaCatalog:type==='attack'?attacks:mugicCatalog;
+ const c=catalog[id];if(!c)return null;
+ const rows=type==='attack'?[['Custo (BP)',c.buildPoints??0],['Dano base',c.baseDamage??c.damage??0],['Dano elemental',Object.entries(c.elementalDamage||{}).map(([k,v])=>k+' +'+v).join(', ')||'Nenhum'],['Efeito',c.description||'']]:type==='mugic'?[['Custo',c.cost??0],['Efeito',c.description||'']]:[['Detalhes',c.description||'']];
+ return {artId:id,icon:c.icon||(type==='gear'?'⚔':type==='field'?'▤':type==='attack'?'✦':'♫'),name:c.name,rows};
+}
+function openCardDetail(type,id){
+ const data=cardDetailData(type,id);if(!data)return;
+ const body=$('cardDetailBody');
+ body.innerHTML='<div class="card-detail-art">'+artMark(data.artId,data.icon)+'</div><div class="card-detail-info"><h2>'+esc(data.name)+'</h2>'+data.rows.filter(([,v])=>v!==''&&v!=null).map(([k,v])=>'<p><strong>'+esc(k)+'</strong><span>'+esc(v)+'</span></p>').join('')+'<button class="primary" id="useCardDetail">'+(type==='attack'?(chosenAttacks.includes(id)?'Remover do baralho':'Adicionar ao baralho'):'Selecionar esta carta')+'</button></div>';
+ $('useCardDetail').onclick=()=>{
+  if(type==='attack'){
+   if(chosenAttacks.includes(id))chosenAttacks=chosenAttacks.filter(k=>k!==id);
+   else if(chosenAttacks.length<deckLimit())chosenAttacks.push(id);
+   else{notice('Baralho cheio. Remova uma carta primeiro.');return}
+   formation();library();
+  }else{
+   selected={type,id};library();
+  }
+  $('cardDetail').close();
+ };
+ $('cardDetail').showModal();
+}
+$('closeCardDetail').onclick=()=>$('cardDetail').close();
+
 function library(){
  $('prepTabs').replaceChildren();
  for(const [key,name,icon] of tabs){const b=document.createElement('button');b.innerHTML='<span>'+icon+'</span>'+name;b.setAttribute('aria-pressed',String(category===key));b.onclick=()=>{category=key;selected=null;$('librarySearch').value='';$('wheel').scrollTop=0;library();prepView(key==='gear'||key==='creature'?'formation':key)};$('prepTabs').append(b)}
@@ -65,7 +92,7 @@ function library(){
  for(const [id,name,icon,detail] of list){
   if(!matches(name,detail))continue;
   const b=document.createElement('button');b.draggable=category!=='attack';if(category==='creature'){const c=creatures[Number(id)];b.title=c.ability?c.ability.name+': '+c.ability.description:detail}else if(category==='gear'||category==='field'||category==='mugic'){b.title=detail}b.innerHTML=artMark(category==='creature'?creatures[Number(id)].id:id,icon)+'<strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small>';b.setAttribute('aria-pressed',String(category==='attack'?chosenAttacks.includes(id):selected?.type===category&&selected?.id===id));const item={type:category,id};
-  b.onclick=()=>{if(category==='attack'){if(chosenAttacks.includes(id))chosenAttacks=chosenAttacks.filter(k=>k!==id);else if(chosenAttacks.length<deckLimit())chosenAttacks.push(id);else{notice('Baralho cheio. Remova uma carta primeiro.');return}formation();library();return}selected=item;for(const x of $('wheel').children)x.setAttribute('aria-pressed',String(x===b))};
+  b.onclick=()=>openCardDetail(category,id);
   b.ondragstart=e=>{selected=item;e.dataTransfer.setData('text/plain',JSON.stringify(item));e.dataTransfer.effectAllowed='copy'};$('wheel').append(b)
  }$('wheel').scrollTop=scroll;
 }

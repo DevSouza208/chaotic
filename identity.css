@@ -290,3 +290,22 @@ small{color:var(--muted)}
 .card-image-import>button{width:100%}
 .card-image-import-status{color:#a9b2ba;font-size:11px;padding:0 4px}
 .hero-menu .card-image-import-clear{min-height:0;padding:4px 10px;font-size:11px;font-weight:550;grid-template-columns:1fr;text-align:center}
+
+/* Carta inteira na biblioteca e modal de detalhes */
+#selectScreen #wheel button:has(>.card-image-icon.has-card-image){padding:0;justify-content:flex-end;background:#0b0e12}
+#selectScreen #wheel button>.card-image-icon.has-card-image{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0}
+#selectScreen #wheel button>.card-image-icon.has-card-image img{width:100%;height:100%;max-height:none;object-fit:contain}
+#selectScreen #wheel button:has(>.card-image-icon.has-card-image)>strong{position:relative;z-index:1;width:100%;padding:14px 6px 6px;background:linear-gradient(transparent,#000d);font-size:12px}
+#selectScreen #wheel button:has(>.card-image-icon.has-card-image)>small{display:none}
+#cardDetail{width:min(720px,94vw);max-height:92dvh;padding:14px}
+#cardDetailBody{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:18px;align-items:start;margin-top:10px}
+.card-detail-art{display:flex;align-items:center;justify-content:center;background:#0b0e12;border:1px solid #444e59;border-radius:7px;overflow:hidden;aspect-ratio:63/88}
+.card-detail-art .card-image-icon{font-size:64px}
+.card-detail-art .card-image-icon.has-card-image{width:100%;height:100%}
+.card-detail-art .card-image-icon.has-card-image img{width:100%;height:100%;object-fit:contain}
+.card-detail-info{display:flex;flex-direction:column;gap:9px;min-width:0}
+.card-detail-info h2{font-size:26px;line-height:1.1}
+.card-detail-info p{display:grid;grid-template-columns:120px 1fr;gap:10px;border-bottom:1px solid #2c333c;padding-bottom:7px;font-size:14px;line-height:1.4}
+.card-detail-info p strong{color:var(--gold)}
+.card-detail-info .primary{margin-top:6px;min-height:44px}
+@media(max-width:650px){#cardDetailBody{grid-template-columns:1fr}.card-detail-art{max-height:52dvh}.card-detail-info p{grid-template-columns:96px 1fr}}
