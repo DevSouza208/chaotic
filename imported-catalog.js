@@ -1,7 +1,7 @@
 // Optional catalog imported by the player on their own device.
 // The game ships without this data; importing stores it only in
 // localStorage and never uploads or shares it.
-import {importRuleSpec} from './rule-spec.js?v=96';
+import {importRuleSpec} from './rule-spec.js?v=108';
 export const CATALOG_STORAGE_KEY='perim-imported-catalog-v1';
 const SAFE_ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 const ELEMENTS={fire:'fogo',air:'ar',earth:'terra',water:'agua',fogo:'fogo',ar:'ar',terra:'terra',agua:'agua','água':'agua'};

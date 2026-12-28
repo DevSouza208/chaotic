@@ -1,17 +1,17 @@
 import {roomRequest,roomCode} from './online.js?v=20';
-import {createTeamBattle} from './teams.js?v=96';
-import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor,catalogReady,importedCatalog} from './equipment.js?v=96';
+import {createTeamBattle} from './teams.js?v=108';
+import {gearCatalog,mugicCatalog,arenaCatalog,mugicFor,catalogReady,importedCatalog} from './equipment.js?v=108';
 import {buildDeck} from './deck-builder.js?v=37';
-import {startCardImages} from './card-images.js?v=96';
+import {startCardImages} from './card-images.js?v=108';
 import {localizedTerm,localizedText,setupLocalization,initProvidedTranslations} from './localization-pt.js?v=90';
-import {ruleLabel,ruleSummary} from './rule-spec.js?v=96';
+import {ruleLabel,ruleSummary} from './rule-spec.js?v=108';
 initProvidedTranslations();
 const creatures=importedCatalog?.creatures??[],attacks=importedCatalog?.attacks??{};
 const $=id=>document.getElementById(id);
 function randomMugic(){const ids=Object.keys(mugicCatalog).filter(id=>mugicCatalog[id].ruleState==='structured');return ids.length?ids[Math.floor(Math.random()*ids.length)]:null}
 function requireCatalog(){if(catalogReady)return true;const status=document.querySelector('.card-image-import-status');if(status)status.textContent='Importe o catálogo completo de cartas para jogar.';$('cardImageImport')?.click();return false}
 
-import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=96';
+import {fields,fighter,createBattle,blockers,mugicBlockers,magicCost,effectiveStat,enterArena,damageFor,initDecks,playHuman,chooseBotAction} from './engine.js?v=108';
 let net=null,onlineConfig=false;
 let state,chosenFields=[],pool=[],rolling=false,fieldBag=[],lastField=null,botTimer=null;
 function allowed(a,f,id){return !blockers(a,f,state.enemy,state,id).length}

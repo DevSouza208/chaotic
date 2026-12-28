@@ -12,8 +12,11 @@ const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const number=(x,min=-1000,max=1000)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(x);
 const keys=(x,allowed)=>object(x)&&Object.keys(x).every(k=>allowed.includes(k));
-function condition(x){
- if(!object(x))return false;
+function condition(x,depth=0){
+ if(!object(x)||depth>8)return false;
+ if(x.type==='all'||x.type==='any')return keys(x,['type','conditions'])&&Array.isArray(x.conditions)&&x.conditions.length>0&&x.conditions.length<=16&&x.conditions.every(c=>condition(c,depth+1));
+ if(x.type==='not')return keys(x,['type','condition'])&&condition(x.condition,depth+1);
+ if(x.type==='compare')return keys(x,['type','target','metric','operator','value'])&&['self','enemy'].includes(x.target)&&new Set([...stats,'hp','hpRatio','charges','barrier','lastDamage']).has(x.metric)&&['lt','lte','eq','neq','gte','gt'].includes(x.operator)&&number(x.value,0,x.metric==='hpRatio'?1:1000);
  if(boolStates.has(x.type))return keys(x,['type','value'])&&typeof x.value==='boolean';
  if(x.type==='element'||x.type==='notElement')return keys(x,['type','element'])&&elements.has(x.element);
  if(x.type==='check'||x.type==='challenge')return keys(x,['type','stat','value'])&&stats.has(x.stat)&&number(x.value);
@@ -52,8 +55,8 @@ function numericMap(x,allowed,min=0){return object(x)&&Object.entries(x).every((
 function fieldStat(x){return object(x)&&keys(x,['stat','value','element'])&&stats.has(x.stat)&&number(x.value)&&(!('element' in x)||elements.has(x.element))}
 const config={
  creatures:{passives:x=>Array.isArray(x)&&x.length>0&&x.every(passive)},
- attacks:{conditions:x=>Array.isArray(x)&&x.every(requirements),effects:x=>Array.isArray(x)&&x.every(v=>effect(v,'attack')),cooldown:x=>Number.isInteger(x)&&number(x,0,30)},
- mugic:{conditions:x=>Array.isArray(x)&&x.every(requirements),effects:x=>Array.isArray(x)&&x.length>0&&x.every(v=>effect(v,'mugic'))},
+ attacks:{playWhen:condition,conditions:x=>Array.isArray(x)&&x.every(requirements),effects:x=>Array.isArray(x)&&x.every(v=>effect(v,'attack')),cooldown:x=>Number.isInteger(x)&&number(x,0,30)},
+ mugic:{playWhen:condition,conditions:x=>Array.isArray(x)&&x.every(requirements),effects:x=>Array.isArray(x)&&x.length>0&&x.every(v=>effect(v,'mugic'))},
  gear:{stats:x=>numericMap(x,stats,-1000),energy:x=>number(x,-1000,1000),charges:x=>number(x,-1000,1000),damage:x=>number(x,0,1000),reduction:x=>number(x,0,1000),firstHitReduction:x=>number(x,0,1000),resistance:x=>numericMap(x,elements),elementBonus:x=>numericMap(x,elements),passives:x=>Array.isArray(x)&&x.every(passive)},
  arena:{stats:x=>Array.isArray(x)&&x.every(fieldStat),bonus:x=>numericMap(x,elements),rules:x=>Array.isArray(x)&&x.every(fieldRule)}
 };
@@ -65,7 +68,7 @@ export function importRuleSpec(category,source,hasText){
  const entries=Object.entries(source).filter(([k])=>k!=='version');
  if(!entries.length||!entries.every(([k,v])=>Object.hasOwn(validate,k)&&validate[k](v))||
     (category==='mugic'&&!source.effects?.length)||
-    (category==='attacks'&&!source.effects?.length&&!source.conditions?.length&&!source.cooldown))return {ruleState:'unsupported',ruleData:{},ruleError:'Efeito, condição ou parâmetro ainda não suportado'};
+    (category==='attacks'&&!source.effects?.length&&!source.conditions?.length&&!source.cooldown&&!source.playWhen))return {ruleState:'unsupported',ruleData:{},ruleError:'Efeito, condição ou parâmetro ainda não suportado'};
  return {ruleState:'structured',ruleData:Object.fromEntries(entries)};
 }
 export function ruleLabel(c){

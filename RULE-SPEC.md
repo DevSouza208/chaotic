@@ -1,4 +1,4 @@
-# Motor de regras declarativas — alpha 0.0.96
+# Motor de regras declarativas — alpha 0.0.108
 
 O catálogo importado continua sendo os dados fornecidos localmente por cada jogador. Nenhuma descrição é interpretada automaticamente como código: regras para cartas próprias devem ser definidas explicitamente e revistas individualmente.
 
@@ -30,3 +30,15 @@ Estados de auditoria: regra estruturada (ainda requer verificação semântica e
 Atributos iniciais, custos e contadores são importados dos dados. O motor permite custo zero quando o catálogo o declara.
 
 Teste: `node rule-spec-smoke.mjs` (fixture fictícia, sem conteúdo externo).
+
+## Condições compostas
+
+Cartas autorais podem definir `playWhen` para limitar o uso de ataques e magias. Efeitos, passivas e regras de arena também aceitam as mesmas condições em `condition`. Os tipos `all`, `any` e `not` combinam condições; `compare` compara uma métrica numérica do usuário ou adversário com um valor. Operadores: lt, lte, eq, neq, gte, gt. Métricas: hp, hpRatio (0 a 1), charges, barrier, lastDamage, courage, power, wisdom, speed. Os atributos consideram a arena atual. A validação recusa árvores inválidas ou excessivamente profundas.
+
+Exemplo fictício: ataque habilitado com energia abaixo de 40% ou quando o rival tem mais de duas cargas:
+
+```json
+{"version":1,"playWhen":{"type":"any","conditions":[{"type":"compare","target":"self","metric":"hpRatio","operator":"lt","value":0.4},{"type":"compare","target":"enemy","metric":"charges","operator":"gt","value":2}]}}
+```
+
+Teste: `node compound-rules-smoke.mjs`. Regra estruturalmente válida não implica que a descrição de uma carta tenha sido revisada individualmente.
