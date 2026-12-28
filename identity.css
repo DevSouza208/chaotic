@@ -661,3 +661,73 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 #battleScreen #fighters{grid-row:3}
 #battleScreen #battleEvent{grid-row:4}
 #battleScreen .attack-card:focus-visible{outline-offset:-2px}
+
+/* Battle: preserve full artwork and remove nested fighter scrollbars. */
+#battleScreen:not([hidden]){
+ grid-template-rows:auto minmax(240px,1fr) minmax(235px,1.1fr) auto;
+ gap:6px;align-content:stretch
+}
+#battleScreen>.nav{min-height:32px;padding:2px 2px 5px}
+#battleScreen #leave,#battleScreen .mugic-bar button{padding:4px 8px}
+#battleScreen .arena{grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px;padding:8px 12px}
+#battleScreen .arena-heading{padding-bottom:5px}
+#battleScreen #location{font-size:clamp(13px,1.3vw,17px)}
+#battleScreen #battleEvent{padding:4px 6px}
+#battleScreen #fighters article{
+ grid-template-columns:minmax(65px,27%) minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr);padding:6px 9px;gap:10px;
+ overflow:visible
+}
+#battleScreen #fighters .portrait{position:relative;min-width:0;min-height:0;height:100%;background:transparent;border:none}
+#battleScreen #fighters .portrait .card-image-icon.has-card-image{
+ position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;min-height:0
+}
+#battleScreen #fighters .portrait .card-image-icon.has-card-image img{
+ position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center
+}
+#battleScreen .fighter-info{min-height:0;gap:3px;justify-content:center}
+#battleScreen #fighters h2{font-size:clamp(16px,1.75vw,24px);line-height:1.06}
+#battleScreen .fighter-side{font-size:9px}
+#battleScreen .fighter-energy strong{font-size:clamp(14px,1.4vw,19px)}
+#battleScreen #fighters .bar{height:6px;min-height:6px}
+#battleScreen .fighter-stats span{padding:3px 2px}
+#battleScreen .fighter-stats small{font-size:clamp(8px,.85vw,10px)}
+#battleScreen .fighter-stats b{font-size:clamp(13px,1.2vw,18px)}
+#battleScreen .fighter-meta{gap:2px 6px}
+#battleScreen .fighter-meta small{font-size:10px;line-height:1.15}
+#battleScreen .hand-zone{padding:7px 10px;gap:5px;grid-template-rows:auto minmax(0,1fr)}
+#battleScreen .hand-heading{padding-bottom:5px}
+#battleScreen #actions{padding:2px 3px;overflow-x:auto;overflow-y:hidden}
+#battleScreen .attack-slot{
+ flex:0 0 clamp(98px,calc((100cqh - 49px)*63/88 + 8px),250px);
+ grid-template-rows:minmax(0,1fr) 23px;gap:3px
+}
+#battleScreen .attack-card{
+ grid-template-rows:minmax(0,1fr) 18px;grid-template-columns:minmax(0,1fr) auto;
+ padding:3px;gap:2px;overflow:hidden
+}
+#battleScreen .attack-card .attack-symbol{position:relative;inset:auto;min-height:0;overflow:hidden;width:100%;height:100%}
+#battleScreen .attack-card .attack-symbol.has-card-image img{
+ position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center
+}
+#battleScreen .attack-card strong{min-height:0;padding:0 2px;font-size:10px;line-height:1.15}
+#battleScreen .attack-card .attack-damage{background:#302b20;font-size:12px;padding:2px 4px;line-height:1;border-radius:3px;align-self:center}
+#battleScreen .attack-card .attack-damage::before{content:"Dano ";font-size:9px;font-weight:600}
+#battleScreen .discard-card{height:23px;min-height:0}
+#battleScreen #combatControls{width:clamp(104px,12vw,175px);padding-left:8px}
+@media(max-width:800px){
+ #battleScreen:not([hidden]){grid-template-rows:auto minmax(345px,1fr) minmax(270px,1fr) auto}
+ #battleScreen #fighters article{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(95px,1fr) auto;gap:5px;padding:5px}
+ #battleScreen .fighter-info{gap:3px}
+ #battleScreen .hand-zone{grid-template-rows:auto minmax(0,1fr) auto;padding:6px}
+ #battleScreen #combatControls{width:100%;padding:0}
+}
+@media(max-height:570px) and (min-width:801px){
+ #battleScreen:not([hidden]){grid-template-rows:auto minmax(220px,1fr) minmax(205px,1fr) auto}
+ #battleScreen .arena{padding:6px 9px;gap:4px}
+ #battleScreen #fighters article{padding:4px 7px;gap:6px}
+ #battleScreen .fighter-info{gap:2px}
+ #battleScreen #fighters h2{font-size:17px}
+ #battleScreen .fighter-stats span{padding:2px 1px}
+ #battleScreen .fighter-meta small{font-size:9px}
+}
