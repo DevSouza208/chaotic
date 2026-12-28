@@ -423,3 +423,10 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
 #formation[data-count="3"] .formation-stack{width:min(168px,42%)!important}
 #formation[data-count="6"] .formation-stack{width:min(126px,30%)!important}
 .formation-row{flex:none}
+
+/* Formação sem sobreposição */
+#formation{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;overflow:hidden}
+.formation-row{display:flex!important;justify-content:center;gap:12px;width:100%;height:auto!important;flex:none!important}
+#formation[data-count="3"] .formation-stack{width:150px!important}
+#formation[data-count="6"] .formation-stack{width:108px!important}
+@media(max-height:820px){#formation[data-count="3"] .formation-stack{width:128px!important}#formation[data-count="6"] .formation-stack{width:92px!important}}
