@@ -58,12 +58,54 @@ function animateFighterEnergy(el,f,previous){
  setTimeout(()=>{if(strong.isConnected)strong.textContent=to+'/'+f.max},duration+20);
  bar.animate([{width:(100*from/f.max)+'%'},{width:(100*to/f.max)+'%'}],{duration:500,easing:'ease-out'});
 }
+let battleHandView='attack';
+function battleTeam(s){
+ const active=s.player,team=s.allies?.length?[...s.allies]:[active];
+ let index=team.indexOf(active);
+ if(index<0&&Number.isInteger(active.teamSlot))index=team.findIndex(f=>f.teamSlot===active.teamSlot);
+ if(index<0)index=team.findIndex(f=>JSON.stringify(f)===JSON.stringify(active));
+ if(index<0){team.unshift(active);index=0}
+ return team.map((f,j)=>({f:j===index?active:f,engaged:j===index}));
+}
+function teamMugicCards(s){
+ return battleTeam(s).flatMap(({f,engaged})=>['mugic','mugic:extra'].flatMap(action=>{
+  const id=action==='mugic'?f.mugic:f.extraMugic,m=mugicFor(id);
+  if(!m)return [];
+  const reasons=mugicBlockers(f,s.enemy,s,action);
+  if(f.hp<=0)reasons.unshift('Criatura derrotada');
+  else if(!engaged)reasons.unshift('Criatura fora de combate');
+  return [{f,engaged,action,id,m,reasons,cost:f.charges+' / '+magicCost(m,f,s.enemy,s)}];
+ }));
+}
+function teamGearCards(s){
+ return battleTeam(s).flatMap(({f,engaged})=>{
+  const id=f.gear,m=gearCatalog[id];
+  if(!id||id==='none'||!m)return [];
+  const status=f.hp<=0?'Derrotada':m.ruleState&&m.ruleState!=='structured'?'Regra pendente':f.gearShieldUsed&&m.firstHitReduction?'Proteção usada':'Automático';
+  return [{f,engaged,id,m,status}];
+ });
+}
+function setBattleHandView(view){
+ battleHandView=['attack','mugic','gear'].includes(view)?view:'attack';
+ const groups={attack:$('actions'),mugic:$('mugicBar'),gear:$('gearBar')};
+ for(const [key,el] of Object.entries(groups))el.hidden=key!==battleHandView;
+ const labels={attack:'Ataques',mugic:'Mugics',gear:'Equip.'},icons={attack:'✦',mugic:'♫',gear:'⚔'};
+ const counts={attack:groups.attack.childElementCount,mugic:groups.mugic.querySelectorAll('.mugic-card').length,gear:groups.gear.querySelectorAll('.gear-card').length};
+ const destinations=battleHandView==='attack'?['mugic','gear']:battleHandView==='mugic'?['attack','gear']:['mugic','attack'];
+ for(const [j,id] of ['handToggle','gearToggle'].entries()){
+  const target=destinations[j],b=$(id),n=counts[target];
+  b.dataset.view=target;b.innerHTML=categoryGlyph(icons[target])+'<strong>'+labels[target]+'</strong><small>'+n+' carta'+(n===1?'':'s')+'</small>';
+  b.setAttribute('aria-label','Mostrar '+(target==='gear'?'equipamentos':labels[target]));
+  b.setAttribute('aria-controls',groups[target].id);
+ }
+}
+for(const id of ['handToggle','gearToggle'])$(id).onclick=()=>{if(activeCardDrag)clearCardDrag();setBattleHandView($(id).dataset.view)};
 function render(){const previousEnergy=[...$('fighters').children].map(el=>({id:el.dataset.fighterId,hp:Number(el.dataset.hp),max:Number(el.dataset.max)}));initDecks(state,attacks);$('teamStatus').textContent=state.teamMode?'Equipe: '+state.allies.filter(f=>f.hp>0).length+'/'+state.allies.length+' • Adversário: '+state.enemies.filter(f=>f.hp>0).length+'/'+state.enemies.length:'';$('result').hidden=!state.over;$('resultTitle').textContent=state.over?(state.player.hp?'Vitória!':'Derrota!'):'';$('location').textContent=fields[state.field]+' • Turno '+state.turn;$('fighters').innerHTML=[state.player,state.enemy].map((f,i)=>{
  const stats=[['Coragem','courage'],['Poder','power'],['Sabedoria','wisdom'],['Velocidade','speed']];
  const gear=(!i||f.gearRevealed)?esc(gearCatalog[f.gear]?.name||'Sem equipamento')+(f.gearShieldUsed?' (usado)':''):'Equipamento oculto';
  return '<article class="'+(i?'enemy':'')+'"><div class="portrait">'+artMark(f.id,f.icon)+'</div><div class="fighter-info"><span class="fighter-side">'+(i?'Adversário':'Sua criatura')+'</span><h2>'+esc(f.name)+'</h2><div class="fighter-energy"><span>Energia <strong>'+f.hp+'/'+f.max+'</strong></span>'+mugicCounterMark(f)+'</div><div class="bar"><i style="width:'+100*f.hp/f.max+'%"></i></div><div class="fighter-stats">'+stats.map(([label,key])=>'<span><small>'+label+'</small><b>'+effectiveStat(f,key,state)+'</b></span>').join('')+'</div><div class="fighter-meta"><small>'+esc(localizedTerm(f.tribe))+(f.role?' • '+esc(localizedTerm(f.role)):'')+'</small><small>'+gear+'</small><small>'+esc(statusText(f))+'</small>'+(f.ability?'<small class="ability-battle" title="'+esc(localizedText(f.ability.description))+'">'+esc(f.ability.name)+'</small>':'')+'</div></div></article>';
  }).join('');[...$('fighters').children].forEach((el,index)=>{const f=index?state.enemy:state.player;animateFighterEnergy(el,f,previousEnergy[index]);const art=el.querySelector('.portrait');art.tabIndex=0;art.setAttribute('role','button');art.setAttribute('aria-label','Detalhes de '+f.name);bindCard(art,null,()=>creatureDetail(f),false);art.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();creatureDetail(f)}}});document.querySelector('#battleScreen .arena').dataset.field=state.field;
-$('actions').replaceChildren();$('mugicBar').replaceChildren();
+$('actions').replaceChildren();$('mugicBar').replaceChildren();$('gearBar').replaceChildren();
 function button(parent,id,title,enabled,cls){const b=document.createElement('button');b.disabled=!enabled||state.over||state.combatSide!==mySide();b.textContent=title;b.className=cls||'';b.onclick=()=>turn(id);parent.append(b);return b}
 $('fieldEffect').textContent=localizedText(arenaCatalog[state.field]?.description);$('location').title=$('fieldEffect').textContent;
 $('handHeading').textContent=state.over?'Combate encerrado':state.combatSide===mySide()?'Sua vez • arraste uma carta para usar':'Vez do adversário';
@@ -73,7 +115,30 @@ $('drawCount').textContent='▤ Baralho: '+deck.draw.length;
 $('discardCount').textContent='▧ Descarte: '+deck.discard.length;$('discardCount').title='Arraste uma carta de ataque aqui para descartá-la';
 const symbols={ar:'💨',agua:'💧',terra:'⛰️',fogo:'🔥'};
 for(const [index,id] of deck.hand.entries()){const a=attacks[id],ok=allowed(a,state.player,id),slot=document.createElement('div');slot.className='attack-slot';$('actions').append(slot);const b=button(slot,id,'',ok,'attack-card');const title=document.createElement('strong');title.textContent=a.name;const symbol=document.createElement('span');symbol.className='attack-symbol card-image-icon';artNode(symbol,id);symbol.textContent=Object.keys(a.elementalDamage||{}).map(k=>symbols[k]||'').join('')||symbols[a.element]||'✦';const damage=document.createElement('span');damage.className='attack-damage';damage.textContent=damageFor(a,state.player,state.enemy,state,state.defending===1-mySide());const desc=document.createElement('small');desc.textContent=localizedText(a.description)+(ok?'':' • '+blockers(a,state.player,state.enemy,state,id).join(', '));b.append(title,symbol,damage,desc);const playable=!b.disabled,canDiscard=!state.over&&state.combatSide===mySide();b.dataset.playable=String(playable);bindCard(b,{type:'battle-attack',id,index,playable},()=>openCardDetail('attack',id),canDiscard);b.setAttribute('aria-label',a.name+', '+damage.textContent+' de dano. '+desc.textContent);b.title=a.name+' • '+damage.textContent+' de dano'+(desc.textContent?' • '+desc.textContent:'');button(slot,'discard:'+index,'Descartar',true,'discard-card')}
-for(const id of ['mugic','mugic:extra']){if(id==='mugic:extra'&&!state.player.extraMugic)continue;const m=mugicFor(id==='mugic'?state.player.mugic:state.player.extraMugic);if(!m)continue;const reasons=mugicBlockers(state.player,state.enemy,state,id);const cost=state.player.charges+' / '+magicCost(m,state.player,state.enemy,state);const label=m.name+(id==='mugic:extra'?' (extra)':'');const b=button($('mugicBar'),id,'',!reasons.length,'mugic-card');const art=document.createElement('span');art.className='mugic-art card-image-icon';art.innerHTML='<span class="mugic-heptagon" aria-hidden="true"></span>';artNode(art,id==='mugic'?state.player.mugic:state.player.extraMugic);const title=document.createElement('strong');title.className='mugic-title';title.textContent=label;const costText=document.createElement('span');costText.className='mugic-cost';costText.innerHTML='<span class="mugic-heptagon" aria-hidden="true"></span><span>'+esc(cost)+'</span>';b.append(art,title,costText);b.title=[label+' • Mugic '+cost,localizedText(m.description),...reasons].filter(Boolean).join(' • ');b.setAttribute('aria-label',b.title);const playable=!b.disabled;b.dataset.playable=String(playable);const mugicId=id==='mugic'?state.player.mugic:state.player.extraMugic;bindCard(b,{type:'battle-mugic',action:id,playable},()=>openCardDetail('mugic',mugicId),playable)}
+const teamMugics=teamMugicCards(state),teamGear=teamGearCards(state);
+$('actions').style.setProperty('--hand-count',Math.max(1,deck.hand.length));
+$('mugicBar').style.setProperty('--hand-count',Math.max(1,teamMugics.length));
+$('gearBar').style.setProperty('--hand-count',Math.max(1,teamGear.length));
+function supportCard(parent,type,id,m,f,engaged,details){
+ const b=document.createElement('button');b.type='button';b.className=type+'-card support-card';
+ const art=document.createElement('span');art.className='support-art mugic-art card-image-icon';art.innerHTML=categoryGlyph(type==='gear'?'⚔':'♫');artNode(art,id);
+ const title=document.createElement('strong');title.className='mugic-title';title.textContent=details.label;
+ const tag=document.createElement('span');tag.className='mugic-cost';tag.innerHTML=details.badge;
+ const owner=document.createElement('small');owner.className='support-owner';owner.textContent=f.name+' • '+(f.hp<=0?'Derrotada':engaged?'Em combate':'Reserva');
+ b.append(art,title,tag,owner);b.title=[details.label+' • '+f.name,localizedText(m.description),...details.reasons].filter(Boolean).join(' • ');b.setAttribute('aria-label',b.title);
+ b.dataset.playable=String(details.playable);parent.append(b);return b;
+}
+for(const {f,engaged,action,id,m,reasons,cost} of teamMugics){
+ const playable=engaged&&!reasons.length&&!state.over&&state.combatSide===mySide();
+ const b=supportCard($('mugicBar'),'mugic',id,m,f,engaged,{label:m.name+(action==='mugic:extra'?' (extra)':''),badge:categoryGlyph('♫')+'<span>'+esc(cost)+'</span>',reasons,playable});
+ bindCard(b,{type:'battle-mugic',action,playable},()=>openCardDetail('mugic',id),playable);
+}
+for(const {f,engaged,id,m,status} of teamGear){
+ const b=supportCard($('gearBar'),'gear',id,m,f,engaged,{label:m.name,badge:esc(status),reasons:[ruleLabel(m),status==='Automático'?'Os efeitos cadastrados são aplicados pelo motor automaticamente.':''],playable:engaged&&f.hp>0&&status!=='Regra pendente'});
+ bindCard(b,null,()=>openCardDetail('gear',id),false);
+}
+for(const [id,cards,label] of [['mugicBar',teamMugics,'Nenhum Mugic equipado na equipe.'],['gearBar',teamGear,'Nenhum equipamento na equipe.']])if(!cards.length){const empty=document.createElement('p');empty.className='support-empty';empty.textContent=label;$(id).append(empty)}
+setBattleHandView(battleHandView);
 $('log').textContent=state.log.join('\n');$('log').style.whiteSpace='pre-line'}
 let roster=[],selected=null,category='creature',chosenAttacks=[];
 const deckLimit=()=>Math.min(18,Object.keys(attacks).length);
@@ -331,7 +396,7 @@ function start(field){const team=roster.map(x=>({...x,mugic:x.mugic??null}));con
 $('quickSetup').onclick=()=>{if(!catalogReady)return;const dialog=$('quickSetupDialog');dialog.returnValue='cancel';if(!dialog.open)dialog.showModal()};
 $('quickSetupDialog').addEventListener('close',()=>{if($('quickSetupDialog').returnValue!=='confirm'||!catalogReady||document.body.dataset.screen!=='select')return;const available=shuffleList(creatures);roster.forEach((x,i)=>{x.creature=available[i%available.length];x.gear='none';x.mugic=randomMugic()});chosenFields=shuffleList(Object.keys(arenaCatalog)).slice(0,fieldLimit());chosenAttacks=suggestedDeck();selected=null;formation();library()});
 $('prepRoomCopy').onclick=async()=>{if(net)try{await navigator.clipboard.writeText(net.code);notice('Código '+net.code+' copiado!')}catch{notice('Sala '+net.code)}};
-function screen(name){if(name!=='battle'&&document.body.dataset.screen==='battle')$('fighters').replaceChildren();if(document.body.dataset.screen!==name&&activeCardDrag)clearCardDrag();if(name!=='select'&&$('quickSetupDialog').open)$('quickSetupDialog').close('cancel');for(const id of ['home','online','spectator','config','select','battle','roulette','board','initiative'])$(id+'Screen').hidden=id!==name;$('prepRoomCopy').hidden=!net;document.body.dataset.screen=name;window.scrollTo(0,0)}
+function screen(name){if(name!=='battle'&&battleHandView!=='attack')setBattleHandView('attack');if(name!=='battle'&&document.body.dataset.screen==='battle')$('fighters').replaceChildren();if(document.body.dataset.screen!==name&&activeCardDrag)clearCardDrag();if(name!=='select'&&$('quickSetupDialog').open)$('quickSetupDialog').close('cancel');for(const id of ['home','online','spectator','config','select','battle','roulette','board','initiative'])$(id+'Screen').hidden=id!==name;$('prepRoomCopy').hidden=!net;document.body.dataset.screen=name;window.scrollTo(0,0)}
 function begin(){if(!catalogReady||$('start').disabled)return;if(net){readyOnline();return}if(rolling||chosenFields.some(v=>!v))return;pool=[...chosenFields.map(id=>({id,side:0})),...shuffleList(Object.keys(arenaCatalog)).slice(0,fieldLimit()).map(id=>({id,side:1}))];setupBoard()}
 $('play').onclick=()=>{if(!requireCatalog())return;onlineConfig=false;$('spectatorConfig').hidden=true;$('opponentType').textContent='Computador';renderModes();screen('config')};$('backHome').onclick=()=>{renderModes();screen('config')};$('start').onclick=begin;$('rematch').onclick=begin;$('change').onclick=()=>screen('select');$('finish').onclick=()=>net?leaveOnline():screen('home');$('leave').onclick=()=>{if(net){leaveOnline();return}if(state.over||confirm('Abandonar esta partida?'))screen('select')};screen('home');
 
@@ -339,7 +404,7 @@ function nextField(){if(!fieldBag.length)fieldBag=shuffleList(pool);const i=fiel
 function spin(done,winner=nextField()){if(rolling)return;rolling=true;screen('roulette');const pick=()=>pool[Math.floor(Math.random()*pool.length)],items=Array.from({length:34},pick);items[29]=winner;const track=$('rouletteTrack');$('rouletteResult').textContent='';track.replaceChildren(...items.map(x=>{const el=document.createElement('div');el.className='roulette-card'+(x.side?' enemy-field':'');const icon=document.createElement('span');icon.textContent=arenaCatalog[x.id].icon||'▤';icon.className='card-image-icon';artNode(icon,x.id);const name=document.createElement('strong');name.textContent=arenaCatalog[x.id].name;el.title=localizedText(arenaCatalog[x.id].description);el.append(icon,name);return el}));track.style.transition='none';track.style.transform='translateX(-116px)';const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;requestAnimationFrame(()=>requestAnimationFrame(()=>{track.style.transition=reduced?'none':'transform 3s cubic-bezier(.12,.72,.12,1)';track.style.transform='translateX('+(-29*240-116)+'px)';setTimeout(()=>{$('rouletteResult').textContent=arenaCatalog[winner.id].name;setTimeout(()=>{rolling=false;done(winner.id)},reduced?100:850)},reduced?0:3100)}))}
 
 let cells=[],activeCell=-1,priority=0,duel=null,boardEpoch=0,phase='attack',attackSide=0,moveFirst=0,remaining=2;
-function setupBoard(){boardEpoch++;const n=roster.length,shape=n===6?[3,2,1]:n===3?[2,1]:[1],depth=shape.length;const team=roster.map(x=>fighter(x.creature,x.gear,x.mugic??null)),enemy=net?net.enemyTeam.map(x=>fighter(x.creature,x.gear,x.mugic??null)):shuffleList(creatures).slice(0,n).map(c=>fighter(c,'none',randomMugic()));cells=[];for(let side=0;side<2;side++){let k=0;shape.forEach((count,d)=>{for(let j=0;j<count;j++)cells.push({x:2*j-count+1,y:side?depth-1-d:depth+d,unit:(side?enemy:team)[k++],side})})}state=createBattle(team[0],enemy[0],chosenFields[0]);state.allies=team;state.enemies=enemy;state.teamMode=n>1;state.handSize=Number(handSize.value);state.deckLists={player:[...chosenAttacks],enemy:net?[...net.enemyDeck]:buildDeck(attacks,enemy,pool.filter(x=>x.side===1).map(x=>x.id),deckLimit())};fieldBag=[];lastField=null;initDecks(state,attacks);priority=0;activeCell=-1;duel=null;phase='attack';remaining=2;if(net){net.stage='initiative';net.rps=[null,null];net.rpsWinner=null;showOnlineInitiative()}else openingInitiative()}
+function setupBoard(){boardEpoch++;const n=roster.length,shape=n===6?[3,2,1]:n===3?[2,1]:[1],depth=shape.length;const team=roster.map(x=>fighter(x.creature,x.gear,x.mugic??null)),enemy=net?net.enemyTeam.map(x=>fighter(x.creature,x.gear,x.mugic??null)):shuffleList(creatures).slice(0,n).map(c=>fighter(c,'none',randomMugic()));[team,enemy].forEach(group=>group.forEach((f,index)=>{f.teamSlot=index}));cells=[];for(let side=0;side<2;side++){let k=0;shape.forEach((count,d)=>{for(let j=0;j<count;j++)cells.push({x:2*j-count+1,y:side?depth-1-d:depth+d,unit:(side?enemy:team)[k++],side})})}state=createBattle(team[0],enemy[0],chosenFields[0]);state.allies=team;state.enemies=enemy;state.teamMode=n>1;state.handSize=Number(handSize.value);state.deckLists={player:[...chosenAttacks],enemy:net?[...net.enemyDeck]:buildDeck(attacks,enemy,pool.filter(x=>x.side===1).map(x=>x.id),deckLimit())};fieldBag=[];lastField=null;initDecks(state,attacks);priority=0;activeCell=-1;duel=null;phase='attack';remaining=2;if(net){net.stage='initiative';net.rps=[null,null];net.rpsWinner=null;showOnlineInitiative()}else openingInitiative()}
 function adjacent(a,b){return a!==b&&((a.y===b.y&&Math.abs(a.x-b.x)===2)||(Math.abs(a.y-b.y)===1&&Math.abs(a.x-b.x)<=1))}
 // Attack targets are the nearest opposing living units along the board's cell graph.
 function nearestAttackTargets(index){
