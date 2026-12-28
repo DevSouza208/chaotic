@@ -1143,3 +1143,32 @@ body[data-screen=board] header #prepMode{
 .card-image-icon>.category-glyph{width:clamp(22px,4vw,44px);height:auto;aspect-ratio:1}
 .card-image-icon.has-card-image>.category-glyph{display:none}
 @media(max-width:650px){#prepTabs button>.category-glyph{width:18px;height:18px}}
+
+/* The preparation formation faces the same way as the tactical board. */
+#selectScreen #formation:not([hidden]){
+ display:flex!important;flex-direction:row-reverse;justify-content:center;align-items:center;
+ gap:var(--prep-card-gap,12px);padding:10px;overflow:hidden;
+}
+#selectScreen #formation .formation-row{
+ --formation-card-w:min(240px,
+  calc((100cqw - 12px - (var(--formation-rows,1) - 1)*var(--prep-card-gap,12px))/var(--formation-rows,1)),
+  calc((100cqh - 12px - (var(--formation-cols,1) - 1)*var(--prep-card-gap,12px))*63/88/var(--formation-cols,1)));
+ display:flex!important;flex-direction:column;flex:0 0 var(--formation-card-w)!important;
+ width:var(--formation-card-w);height:100%!important;min-width:0;min-height:0;
+ align-items:center;justify-content:center;gap:var(--prep-card-gap,12px);
+}
+#selectScreen #formation[data-count] .formation-stack{
+ --card-w:var(--formation-card-w);box-sizing:border-box;flex:0 0 auto;
+ width:var(--card-w)!important;height:calc(var(--card-w)*88/63)!important;
+ min-width:0;min-height:0;max-width:none;max-height:none!important;margin:0;
+}
+@media(max-width:650px) and (orientation:portrait){
+ #selectScreen #formation:not([hidden]){flex-direction:column;padding:5px}
+ #selectScreen #formation .formation-row{
+  --formation-card-w:min(240px,
+   calc((100cqw - 12px - (var(--formation-cols,1) - 1)*var(--prep-card-gap,5px))/var(--formation-cols,1)),
+   calc((100cqh - 12px - (var(--formation-rows,1) - 1)*var(--prep-card-gap,5px))*63/88/var(--formation-rows,1)));
+  flex-direction:row;flex:0 0 calc(var(--formation-card-w)*88/63)!important;
+  width:100%;height:calc(var(--formation-card-w)*88/63)!important;
+ }
+}
