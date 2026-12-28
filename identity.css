@@ -1189,3 +1189,9 @@ body[data-screen=board] header #prepMode{
 /* Fixed player colors, independent of viewer perspective or creature tribe. */
 .strategy-cell[data-player="1"]:not(.chosen):not(.reachable):not(.card-drop-hover){border:2px solid #4295ff!important;box-shadow:0 0 7px #4295ff40}
 .strategy-cell[data-player="2"]:not(.chosen):not(.reachable):not(.card-drop-hover){border:2px solid #f05260!important;box-shadow:0 0 7px #f0526040}
+
+[data-card-draggable="true"]{cursor:grab!important}
+[data-card-draggable="true"]:active,body.holding-card,body.holding-card [data-card-draggable="true"]{cursor:grabbing!important}
+.drag-ghost{transform:rotate(-6deg) scale(1.04);border-radius:6px;box-shadow:0 12px 24px #000b}
+.native-card-ghost{left:0;top:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#151a20;opacity:1}
+.native-card-ghost.drag-art-only>img{position:static!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}
