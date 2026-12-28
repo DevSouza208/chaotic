@@ -731,3 +731,49 @@ body[data-screen=select] #onlineNotice,body[data-screen=board] #onlineNotice{top
  #battleScreen .fighter-stats span{padding:2px 1px}
  #battleScreen .fighter-meta small{font-size:9px}
 }
+
+/* Mugics live beside the attack hand, not in the top navigation. */
+#battleScreen .hand-zone{container-type:size;grid-template-columns:minmax(0,1fr) auto auto}
+#battleScreen .hand-heading{grid-column:1/-1}
+#battleScreen #actions{grid-column:1;grid-row:2}
+#battleScreen #mugicBar{
+ grid-column:2;grid-row:2;display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;
+ gap:7px;min-width:0;min-height:0;max-width:min(36cqw,460px);padding:2px 8px 28px;
+ border-left:1px solid #30353d;overflow:auto;scrollbar-width:thin
+}
+#battleScreen #mugicBar:empty{display:none}
+#battleScreen .hand-zone:has(#mugicBar:empty){grid-template-columns:minmax(0,1fr) 0 auto}
+#battleScreen #mugicBar .mugic-card{
+ flex:0 0 clamp(88px,calc((100cqh - 69px)*63/88 + 8px),220px);
+ width:clamp(88px,calc((100cqh - 69px)*63/88 + 8px),220px);
+ min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:minmax(0,1fr) 18px;gap:2px;padding:3px;
+ border:1px solid #77648e;background:#201c2a;border-radius:6px;overflow:hidden
+}
+#battleScreen #mugicBar .mugic-card:not(:disabled):hover{
+ border-color:#c4a9ec;background:#2c2439
+}
+#battleScreen #mugicBar .mugic-art{
+ position:relative;inset:auto;grid-column:1/-1;grid-row:1;display:grid;place-items:center;
+ min-height:0;width:100%;height:100%;overflow:hidden;border-radius:3px;background:#0e0c14;color:#d5b9ef;font-size:28px
+}
+#battleScreen #mugicBar .mugic-art.has-card-image>.card-remote-image{
+ position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;
+ object-fit:contain;object-position:center
+}
+#battleScreen #mugicBar .mugic-title{
+ grid-column:1;grid-row:2;min-width:0;font-size:10px;line-height:1.15;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;text-align:left;padding-left:2px
+}
+#battleScreen #mugicBar .mugic-cost{
+ grid-column:2;grid-row:2;font-size:11px;line-height:1;white-space:nowrap;
+ background:#392e49;color:#e2c6f7;border:1px solid #6a537e;border-radius:3px;padding:2px 4px
+}
+#battleScreen #combatControls{grid-column:3;grid-row:2}
+@media(max-width:800px){
+ #battleScreen .hand-zone{grid-template-columns:minmax(0,1fr) auto}
+ #battleScreen .hand-zone:has(#mugicBar:empty){grid-template-columns:minmax(0,1fr) 0}
+ #battleScreen #mugicBar{max-width:44cqw;padding-inline:5px}
+ #battleScreen #mugicBar .mugic-card{flex-basis:clamp(88px,calc((100cqh - 105px)*63/88 + 8px),160px);width:clamp(88px,calc((100cqh - 105px)*63/88 + 8px),160px)}
+ #battleScreen #combatControls{grid-column:1/-1;grid-row:3}
+}
