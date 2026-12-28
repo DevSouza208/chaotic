@@ -1,14 +1,46 @@
-// Public URLs for original/authorized game art only, stored under a separate
-// game-art prefix. No access to the reference archive is needed.
+// Card art has two sources, both optional and local to the player:
+// 1. Original/authorized art published under the game-art prefix.
+// 2. A JSON file the player imports on their own device, mapping card id
+//    to an image URL they provide. The imported map is stored only in
+//    localStorage; nothing is uploaded or shared by the game.
 export const ART_BASE='https://rqviicxuxgibpktobkve.supabase.co/storage/v1/object/public/chaotic%20cards/game-art/';
 export const MANIFEST_URL=ART_BASE+'manifest.json';
+export const IMPORT_STORAGE_KEY='perim-card-images-v1';
 const VALID_ID=/^p[0-9]{2,4}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SAFE_ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 export function manifestIds(value){
  if(value?.version!==1||!Array.isArray(value.ids))return new Set();
  return new Set(value.ids.filter(id=>typeof id==='string'&&id.length<=100&&VALID_ID.test(id)));
 }
-export function cardImageUrl(id,ids){
- return typeof id==='string'&&VALID_ID.test(id)&&ids.has(id)?ART_BASE+id+'.webp':null;
+function safeImageUrl(value){
+ if(typeof value!=='string'||value.length>2048)return null;
+ try{
+  const url=new URL(value);
+  return url.protocol==='https:'||url.protocol==='http:'?url.href:null;
+ }catch{return null}
+}
+// Accepts {"id":"url"}, {"images":{"id":"url"}} or
+// {"cartas":[{"id":"...","imagem":"url"}]} / {"cards":[...]}.
+export function parseImageMap(value){
+ const map=new Map();
+ const add=(id,url)=>{
+  const clean=safeImageUrl(url);
+  if(typeof id==='string'&&SAFE_ID.test(id)&&clean)map.set(id,clean);
+ };
+ if(!value||typeof value!=='object')return map;
+ const list=Array.isArray(value.cartas)?value.cartas:Array.isArray(value.cards)?value.cards:null;
+ if(list){
+  for(const entry of list)if(entry&&typeof entry==='object')add(entry.id,entry.imagem??entry.image??entry.url);
+  return map;
+ }
+ const source=value.images&&typeof value.images==='object'?value.images:value;
+ for(const [id,url] of Object.entries(source))add(id,url);
+ return map;
+}
+export function cardImageUrl(id,ids,imported){
+ if(typeof id!=='string')return null;
+ if(imported instanceof Map&&imported.has(id))return imported.get(id);
+ return VALID_ID.test(id)&&ids instanceof Set&&ids.has(id)?ART_BASE+id+'.webp':null;
 }
 export async function fetchImageManifest(fetcher=globalThis.fetch){
  try{
@@ -17,26 +49,85 @@ export async function fetchImageManifest(fetcher=globalThis.fetch){
   return manifestIds(await result.json());
  }catch{return new Set()}
 }
+function loadImported(storage){
+ try{
+  const raw=storage?.getItem(IMPORT_STORAGE_KEY);
+  return raw?parseImageMap(JSON.parse(raw)):new Map();
+ }catch{return new Map()}
+}
+function saveImported(storage,map){
+ try{storage?.setItem(IMPORT_STORAGE_KEY,JSON.stringify(Object.fromEntries(map)))}catch{}
+}
 // Rendering stays independent of rules/network state; missing images keep icons.
 export function startCardImages(root=document){
  if(typeof root.querySelectorAll!=='function'||typeof MutationObserver==='undefined')return;
- let ids=new Set(),observer=null,queued=false;
+ const storage=typeof localStorage!=='undefined'?localStorage:null;
+ let ids=new Set(),imported=loadImported(storage),observer=null,queued=false;
  function scan(){
   queued=false;
   for(const host of root.querySelectorAll('[data-card-image]')){
-   const id=host.dataset.cardImage,src=cardImageUrl(id,ids);
-   if(!src||host.dataset.imageAttempt===id)continue;
+   const id=host.dataset.cardImage,src=cardImageUrl(id,ids,imported);
+   if(!src){
+    if(host.dataset.imageAttempt){delete host.dataset.imageAttempt;host.classList.remove('has-card-image');host.querySelector(':scope > img.card-remote-image')?.remove()}
+    continue;
+   }
+   if(host.dataset.imageAttempt===id&&host.querySelector(':scope > img.card-remote-image'))continue;
    host.dataset.imageAttempt=id;
+   host.querySelector(':scope > img.card-remote-image')?.remove();
    const img=root.createElement('img');img.className='card-remote-image';img.alt='';img.loading='lazy';img.decoding='async';
    img.onload=()=>{if(host.dataset.cardImage===id)host.classList.add('has-card-image')};
    img.onerror=()=>img.remove();img.src=src;host.prepend(img);
   }
  }
  function queue(){if(!queued){queued=true;queueMicrotask(scan)}}
+ function refresh(){scan();queue()}
+ function buildImportTool(){
+  const menu=root.querySelector('.hero-menu');
+  if(!menu||root.getElementById('cardImageImport'))return;
+  const wrap=root.createElement('div');
+  wrap.className='card-image-import';
+  const button=root.createElement('button');
+  button.id='cardImageImport';button.type='button';
+  const label=root.createElement('span');label.className='menu-symbol';label.setAttribute('aria-hidden','true');label.textContent='▦';
+  const strong=root.createElement('strong');strong.textContent='Imagens das cartas';
+  const arrow=root.createElement('span');arrow.className='menu-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
+  button.append(label,strong,arrow);
+  const input=root.createElement('input');
+  input.type='file';input.accept='.json,application/json';input.hidden=true;
+  input.setAttribute('aria-label','Importar JSON de imagens das cartas');
+  const status=root.createElement('small');
+  status.className='card-image-import-status';status.setAttribute('aria-live','polite');
+  const clear=root.createElement('button');
+  clear.type='button';clear.className='card-image-import-clear';clear.textContent='Remover imagens importadas';
+  function updateStatus(){
+   status.textContent=imported.size?imported.size+' imagem(ns) ligada(s) neste aparelho':'Nenhuma imagem importada';
+   clear.hidden=!imported.size;
+  }
+  button.onclick=()=>input.click();
+  input.onchange=async()=>{
+   const file=input.files?.[0];input.value='';
+   if(!file)return;
+   try{
+    const parsed=parseImageMap(JSON.parse(await file.text()));
+    if(!parsed.size){status.textContent='JSON sem imagens válidas. Use {"id-da-carta":"https://..."}';return}
+    imported=parsed;saveImported(storage,imported);updateStatus();refresh();
+   }catch{status.textContent='Não consegui ler esse JSON.'}
+  };
+  clear.onclick=()=>{
+   imported=new Map();
+   try{storage?.removeItem(IMPORT_STORAGE_KEY)}catch{}
+   updateStatus();refresh();
+  };
+  wrap.append(button,input,status,clear);
+  menu.append(wrap);
+  updateStatus();
+ }
+ buildImportTool();
  fetchImageManifest().then(available=>{
-  ids=available;if(!ids.size)return;scan();
-  observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&n.tagName!=='IMG')))queue()});
-  observer.observe(root.documentElement,{childList:true,subtree:true});
+  ids=available;refresh();
  });
+ observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&n.tagName!=='IMG')))queue()});
+ observer.observe(root.documentElement,{childList:true,subtree:true});
+ refresh();
  return ()=>observer?.disconnect();
 }
