@@ -62,3 +62,10 @@ Total padrão: 43 criaturas, 63 ataques, 39 equipamentos, 37 magias e 35 localiz
 As localizações podem conceder barreira ou aplicar/remover estados na entrada, uma vez por confronto. O bot considera barreiras e estados na escolha de ataques e magias. A biblioteca busca descrições de habilidades, e 'Nenhum' não conta como equipamento.
 
 Teste: node expansion32-smoke.mjs valida as 40 cartas individualmente, interações de barreira, imunidades, duração, serialização e 60 duelos mistos. Regra de sincronização de catálogo atualizada para 32. Total padrão: 51 criaturas, 71 ataques, 47 equipamentos, 45 magias, 43 localizações = 257 cartas jogáveis. Valores experimentais, sem ilustrações finais e sem teste multiplayer real nesta etapa.
+
+
+## Etapa 8 — lote de 100 cartas autorais (0.0.34)
+
+Integra o lote de 20 cartas de expansion33.js e 80 cartas de expansion34.js, usando os estados e efeitos existentes. São 20 novas entradas por categoria: criaturas com passivas, ataques com requisitos, equipamentos, magias e localizações. Os IDs permanecem estáveis e compatíveis com o carregador de artes autorais. As cartas estão disponíveis na preparação, no combate, na montagem rápida e no computador adversário; a versão do catálogo online foi atualizada para 34.
+
+Total padrão: 71 criaturas, 91 ataques, 67 equipamentos, 65 magias e 63 localizações = 357 cartas jogáveis (exclui Nenhum). Testes expansion33-smoke.mjs e expansion34-smoke.mjs validam as 100 novas entradas; a segunda suíte executa também 80 duelos mistos. São valores provisórios, sem artes oficiais associadas e ainda sem rodada multiplayer real.

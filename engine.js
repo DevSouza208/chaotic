@@ -1,4 +1,4 @@
-import {gearFor,mugicFor,mugicCatalog,arenaCatalog} from './equipment.js?v=32';
+import {gearFor,mugicFor,mugicCatalog,arenaCatalog} from './equipment.js?v=34';
 export const fields=Object.fromEntries(Object.entries(arenaCatalog).map(([id,a])=>[id,a.name]));
 export function passive(f,key,target=null,state=null){return [...(f.passives||[]),...(gearFor(f.gear).passives||[])].filter(p=>p.type===key&&(!p.condition||(target&&state&&conditionMet(p.condition,f,target,state)))).reduce((n,p)=>n+(Number(p.value)||0),0)}
 export function fighter(c,gear,mugic){const item=gearFor(gear),max=c.energy+(item.energy||0)+passive(c,'energy');const stats=Object.fromEntries(['speed','power','wisdom','courage'].map(k=>[k,c[k]+(item.stats?.[k]||0)]));return {...c,...stats,max,hp:max,gear,mugic,charges:2+(item.charges||0)+passive(c,'charges'),fear:0,boost:0,boostTurns:0,cooldowns:{},lastDamage:0,extraMugic:item.extraMugic||null,extraMugicUsed:false,gearShieldUsed:false,magicLock:0,barrier:Math.min(20,(c.passives||[]).concat(item.passives||[]).filter(p=>p.type==='barrier').reduce((n,p)=>n+p.value,0)),corrosion:0,corrosionTurns:0,rupture:0,ruptureTurns:0}}
@@ -138,3 +138,4 @@ export function chooseBotAction(s,attacks){
  if(hand.length)return 'discard:0';
  return 'defend';
 }
+
