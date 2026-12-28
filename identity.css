@@ -316,3 +316,12 @@ small{color:var(--muted)}
 .hero-logo{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left}
 .hero-logo .perim-logo{width:min(84px,24vw);height:auto}
 .hero-logo .game-wordmark{letter-spacing:.18em;text-transform:uppercase}
+
+/* Baralho de ataques: duas linhas de cartas grandes */
+#deckCards{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px;align-content:stretch;padding:4px}
+#deckCards button{position:relative;min-height:0;height:100%;padding:0;overflow:hidden;justify-content:flex-end;background:#0b0e12}
+#deckCards button.has-card-image>.card-remote-image{position:absolute;inset:0}
+#deckCards .has-card-image>.card-remote-image{width:100%;height:100%;max-height:none;object-fit:contain}
+#deckCards button strong{position:relative;z-index:1;width:100%;padding:12px 4px 3px;background:linear-gradient(transparent,#000d);font-size:11px;line-height:1.1}
+#deckCards button small{position:relative;z-index:1;width:100%;padding:0 4px 5px;background:#000d;font-size:10px}
+@media(max-width:900px){#deckCards{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
