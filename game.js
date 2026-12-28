@@ -67,7 +67,7 @@ function cardDetailData(type,id){
 function openCardDetail(type,id){
  const data=cardDetailData(type,id);if(!data)return;
  const body=$('cardDetailBody');
- body.innerHTML='<div class="card-detail-art'+(type==='field'?' landscape':'')+'">'+artMark(data.artId,data.icon)+'</div><div class="card-detail-info"><h2>'+esc(data.name)+'</h2>'+data.rows.filter(([,v])=>v!==''&&v!=null).map(([k,v])=>'<p><strong>'+esc(k)+'</strong><span>'+esc(v)+'</span></p>').join('')+'<button class="primary" id="useCardDetail">'+(type==='attack'?(chosenAttacks.includes(id)?'Remover do baralho':'Adicionar ao baralho'):'Selecionar esta carta')+'</button></div>';
+ body.innerHTML='<div class="card-detail-art'+(type==='field'?' landscape':'')+'">'+artMark(data.artId,data.icon)+'</div><div class="card-detail-info"><h2>'+esc(data.name)+'</h2>'+data.rows.filter(([,v])=>v!==''&&v!=null).map(([k,v])=>'<p><strong>'+esc(k)+'</strong><span>'+esc(v)+'</span></p>').join('')+'<small>Arraste a carta para usar.</small></div>';
  $('useCardDetail').onclick=()=>{
   if(type==='attack'){
    if(chosenAttacks.includes(id))chosenAttacks=chosenAttacks.filter(k=>k!==id);
