@@ -130,7 +130,7 @@ for(let i=0;i<60;i++){
   const snapshot=JSON.parse(JSON.stringify(s));assert.equal(snapshot.player.barrier,f.barrier);assert.equal(snapshot.enemy.corrosionTurns,t.corrosionTurns);
  }
 }
-const totals={creatures:creatures.length+originalCreatures.length+expansionCreatures.length+C.length,attacks:Object.keys(attacks).length,equipment:Object.keys(gearCatalog).filter(k=>!/^p(33|34|35|36|37)-/.test(k)).length-1,magic:Object.keys(mugicCatalog).filter(k=>!/^p(33|34|35|36|37)-/.test(k)).length,locations:Object.keys(arenaCatalog).filter(k=>!/^p(33|34|35|36|37)-/.test(k)).length};
+const totals={creatures:creatures.length+originalCreatures.length+expansionCreatures.length+C.length,attacks:Object.keys(attacks).length,equipment:Object.keys(gearCatalog).filter(k=>!/^p(33|34|35|36|37|38)-/.test(k)).length-1,magic:Object.keys(mugicCatalog).filter(k=>!/^p(33|34|35|36|37|38)-/.test(k)).length,locations:Object.keys(arenaCatalog).filter(k=>!/^p(33|34|35|36|37|38)-/.test(k)).length};
 assert.deepEqual(totals,{creatures:51,attacks:71,equipment:47,magic:45,locations:43});
 console.log('PASS 40 cards + 60 mixed duels',totals,'TOTAL',Object.values(totals).reduce((a,b)=>a+b,0));
 

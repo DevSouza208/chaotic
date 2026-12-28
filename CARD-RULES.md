@@ -96,3 +96,9 @@ Total padrão: 107 criaturas, 127 ataques, 103 equipamentos, 101 magias e 99 loc
 A montagem rápida dos ataques avalia compatibilidade por criatura, equipamento, atributos e localização, priorizando pelo menos quatro cartas sem requisitos quando disponíveis. O adversário de treinamento varia entre criaturas autorais e usa a mesma seleção de baralho. O catálogo online foi atualizado para 37.
 
 Total: 139 criaturas, 159 ataques, 135 equipamentos, 133 magias e 131 localizações = 697 cartas jogáveis. Teste expansion37-smoke.mjs valida individualmente as 160 novas cartas, interações do selo, baralhos e 120 duelos mistos. Balanceamento provisório; multiplayer real não retestado.
+
+## Etapa 12 — marco de 865 cartas (0.0.38)
+
+168 cartas autorais em expansion38.js: 36 criaturas, 36 ataques, 32 equipamentos, 32 magias e 32 localizações. A perfuração de barreira permite que uma parte fixa do dano de ataque atravesse a barreira depois das outras reduções, limitada ao dano restante; a porção perfurante não consome a reserva, e sem barreira não há bônus de dano. Carta, equipamento, criatura e campo podem contribuir para a perfuração. A redução de recargas afeta recargas existentes depois do avanço normal de uma ação, sem cancelar a recarga própria de um novo ataque.
+
+Total padrão: 175 criaturas, 195 ataques, 167 equipamentos, 165 magias e 163 localizações = 865 cartas jogáveis (exclui Nenhum). Este catálogo é independente do acervo de referência. expansion38-smoke.mjs valida as 168 novas cartas, composição de perfuração/defesa, recargas, nomes/IDs únicos e 140 duelos mistos. Balanceamento provisório, multiplayer real ainda pendente.

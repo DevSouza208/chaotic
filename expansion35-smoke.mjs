@@ -106,4 +106,4 @@ for(let i=0;i<100;i++){
   for(const u of [f,t])assert(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.max&&u.charges>=0&&u.barrier>=0&&u.barrier<=20);
  }
 }
-const counts={creatures:allC.length,attacks:Object.keys(attacks).length,equipment:Object.keys(gearCatalog).filter(k=>!/^p(36|37)-/.test(k)).length-1,magic:Object.keys(mugicCatalog).filter(k=>!/^p(36|37)-/.test(k)).length,locations:Object.keys(arenaCatalog).filter(k=>!/^p(36|37)-/.test(k)).length};assert.deepEqual(counts,{creatures:91,attacks:111,equipment:87,magic:85,locations:83});console.log('PASS 100 cards and 100 mixed duels',counts,'TOTAL 457');
+const counts={creatures:allC.length,attacks:Object.keys(attacks).length,equipment:Object.keys(gearCatalog).filter(k=>!/^p(36|37|38)-/.test(k)).length-1,magic:Object.keys(mugicCatalog).filter(k=>!/^p(36|37|38)-/.test(k)).length,locations:Object.keys(arenaCatalog).filter(k=>!/^p(36|37|38)-/.test(k)).length};assert.deepEqual(counts,{creatures:91,attacks:111,equipment:87,magic:85,locations:83});console.log('PASS 100 cards and 100 mixed duels',counts,'TOTAL 457');
