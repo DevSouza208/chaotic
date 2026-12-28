@@ -1043,17 +1043,24 @@ body[data-screen=board] header #prepMode{
 #boardScreen #boardTeams span:last-child{color:#e4a0a4}
 #boardScreen #boardPass{margin-top:auto;font-size:12px;padding:9px 7px;border-color:#746343;color:#e9d08a;background:#2b271f}
 #strategyBoard{
- --board-gap:8px;container-type:size;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ --board-gap:8px;container-type:size;display:flex;flex-direction:row;justify-content:center;align-items:center;
  min-width:0;min-height:0;gap:var(--board-gap);padding:8px;
  border:1px solid #30363d;border-radius:8px;overflow:hidden
 }
-#strategyBoard .strategy-mid{height:1px;flex:0 0 1px;margin:0}
-#strategyBoard .strategy-row{flex:1 1 0;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:var(--board-gap)}
-#strategyBoard .strategy-cell{
+#strategyBoard .strategy-mid{
+ width:1px;height:84%;flex:0 0 1px;margin:0;
+ background:linear-gradient(180deg,transparent,#9c854b8c,transparent)
+}
+/* Board depth runs left to right. Cards stay upright; each rank is a vertical column. */
+#strategyBoard .strategy-row{
  --board-card-width:min(240px,
- calc((100cqh - 8px - var(--board-rows,4)*var(--board-gap))*63/88/var(--board-rows,4)),
- calc((100cqw - 8px - (var(--board-cols,2) - 1)*var(--board-gap))/var(--board-cols,2)));
- position:relative;flex:0 0 auto;width:var(--board-card-width);height:auto;max-width:none;max-height:none;
+ calc((100cqw - 10px - var(--board-rows,4)*var(--board-gap))/var(--board-rows,4)),
+ calc((100cqh - 8px - (var(--board-cols,2) - 1)*var(--board-gap))*63/88/var(--board-cols,2)));
+ flex:0 0 var(--board-card-width);width:var(--board-card-width);height:100%;min-height:0;min-width:0;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--board-gap)
+}
+#strategyBoard .strategy-cell{
+ position:relative;box-sizing:border-box;flex:0 0 auto;width:var(--board-card-width);height:calc(var(--board-card-width)*88/63);max-width:none;max-height:none;
  min-width:0;min-height:0;aspect-ratio:63/88;display:flex;flex-direction:column;justify-content:center;align-items:center;
  padding:0;border-width:1px;overflow:hidden;border-radius:5px
 }
@@ -1094,6 +1101,18 @@ body[data-screen=board] header #prepMode{
  #boardScreen #boardStatus{font-size:11px}
  #boardScreen #boardTeams{padding-top:5px;gap:4px}
  #strategyBoard{--board-gap:4px;padding:4px}
+}
+
+/* A narrow portrait display retains the stacked view; landscape uses the wider board. */
+@media(max-width:650px) and (orientation:portrait){
+ #strategyBoard{flex-direction:column-reverse}
+ #strategyBoard .strategy-mid{width:84%;height:1px;flex:0 0 1px;background:linear-gradient(90deg,transparent,#9c854b8c,transparent)}
+ #strategyBoard .strategy-row{
+  --board-card-width:min(240px,
+   calc((100cqh - 10px - var(--board-rows,4)*var(--board-gap))*63/88/var(--board-rows,4)),
+   calc((100cqw - 8px - (var(--board-cols,2) - 1)*var(--board-gap))/var(--board-cols,2)));
+  flex:0 0 calc(var(--board-card-width)*88/63);width:100%;height:calc(var(--board-card-width)*88/63);flex-direction:row;
+ }
 }
 
 /* Attack deck: prefer three rows when the panel can display larger cards. */
